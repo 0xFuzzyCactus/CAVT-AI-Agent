@@ -8,7 +8,7 @@ should record that review on the team's tracking issue.
 1. Find the existing issue matching [TASKS.csv](TASKS.csv). For new work record the
    plan ID, reviewer, acceptance criteria and dependencies. GitHub issue numbers
    can differ from plan IDs.
-2. Start a short branch from the latest main, for example
+2. Use your personal branch from [AGENTS.md](AGENTS.md) for one issue at a time. For separate work start a short branch from the latest main, for example
    `git switch -c feat/12-citations origin/main` after `git fetch origin`.
 3. Work within the affected module. Update the relevant tests. Run `make check`
    and, for integration or runtime changes, `make smoke`. Restart native services

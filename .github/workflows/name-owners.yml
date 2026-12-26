@@ -1,0 +1,58 @@
+name: Match existing team roles to the three developers
+on:
+  push:
+    branches: [codex/team-workflow]
+    paths: [TASKS.csv]
+permissions: {}
+jobs:
+  names:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          from scripts.team_board import REPO, gh, issues, tasks
+          plan=issues()
+          for key,day,owner,reviewer,*_ in tasks():
+              n=plan[key]["number"]
+              assert n==int(key)+1
+              url=f"repos/{REPO}/issues/{n}"
+              body=gh("api",url)["body"]
+              a=owner.split(" · ")[0]
+              b=" + ".join(r.split(" · ")[0] for r in reviewer.split(" + "))
+              old=f"**المسؤول** {a} · **المراجع** {b} · **اليوم** {day}"
+              new=f"**المسؤول** {owner} · **المراجع** {reviewer} · **اليوم** {day}"
+              if new not in body:
+                  assert body.count(old)==1
+                  gh("api","-X","PATCH",url,payload={"body":body.replace(old,new)})
+          verified=issues()
+          for key,day,owner,reviewer,*_ in tasks():
+              assert f"**المسؤول** {owner} · **المراجع** {reviewer} · **اليوم** {day}" in verified[key]["body"]
+          PY
+  links:
+    needs: names
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import base64,json,subprocess
+          path="repos/0xFuzzyCactus/CAVT-AI-Agent/contents/docs/issue-index.md"
+          f=json.loads(subprocess.check_output(["gh","api",path+"?ref=codex/team-workflow"]))
+          text=base64.b64decode(f["content"]).decode()
+          text+="\n## Team branches\n\n"
+          for name in ("Ahmad","hadi","abu_wardeh"):
+              text+=f"- [{name}](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/tree/{name})\n"
+          payload=dict(branch="codex/team-workflow",sha=f["sha"],message="docs: link branches after verifying all 20 issue owners and reviewers",content=base64.b64encode(text.encode()).decode())
+          subprocess.run(["gh","api","-X","PUT",path,"--input","-","--silent"],input=json.dumps(payload),text=True,check=True)
+          PY

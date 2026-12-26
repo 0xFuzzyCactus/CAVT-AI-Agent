@@ -15,11 +15,13 @@ as planned until tested.
 
 | Owner | Paths | Responsibilities |
 | --- | --- | --- |
-| A · AI | `src/agent/`, retrieval, grounding and filing tests | Model selection, multilingual retrieval and ranking, citations, version logic, summaries, classification, follow-ups |
-| B · Systems | `src/api/`, `src/connectors/`, `scripts/`, Compose, CI, actions and load tests | Authentication, authorization, API, read-only connectors, simulated review, audit, runtime and cost |
-| C · Data, UI, QA | `src/ingestion/`, `src/ui/`, safe fixtures, permission and integration tests | PDF/OCR, metadata, chunking, indexing, Arabic RTL and English UX, independent evidence collection |
+| A · Ahmad (`Ahmad`) · AI | `src/agent/`, retrieval, grounding and filing tests | Model selection, multilingual retrieval and ranking, citations, version logic, summaries, classification, follow-ups |
+| B · Hadi (`hadi`) · Systems | `src/api/`, `src/connectors/`, `scripts/`, Compose, CI, actions and load tests | Authentication, authorization, API, read-only connectors, simulated review, audit, runtime and cost |
+| C · abu_wardeh (`abu_wardeh`) · Data, UI, QA | `src/ingestion/`, `src/ui/`, safe fixtures, permission and integration tests | PDF/OCR, metadata, chunking, indexing, Arabic RTL and English UX, independent evidence collection |
 
-B coordinates changes to this file. Each owner writes their module's tests and
+The names in parentheses are existing, case-sensitive personal branches.
+Use only the branch of the developer you represent. Never infer a GitHub login
+from a name or a branch. B coordinates changes to this file. Each owner writes their module's tests and
 documentation. Coordinate changes with affected owners before crossing boundaries.
 The team selects its own lead. Shared paths include `contracts/`, dependency
 files, this file and interface documentation. Review these changes together.
@@ -85,9 +87,12 @@ authenticated GitHub CLI in this repository.
    add the blocked label when authorized and remove it when resolved. Do not
    work around a dependency or claim a human sign-off.
 3. Claim with `gh issue edit N --add-assignee @me`. Verify the assignee again
-   before editing. On a clean checkout, run `git fetch origin` and
-   `git switch -c codex/N-short-description origin/main`. Reuse an existing
-   branch for the same task. Preserve local edits and avoid destructive commands.
+   before editing. On a clean checkout run `git fetch origin`. For the named
+   branch use `git switch BRANCH`, then `git merge --ff-only origin/BRANCH`.
+   Check `git log --oneline origin/main..HEAD` for unrelated work. Keep one
+   active issue per personal branch and target main in the PR. If a separate
+   branch is needed, use `git switch -c codex/N-short-description origin/main`.
+   Never reset a diverged personal branch. Preserve local edits and avoid destructive commands.
 
 ### Publish and review
 
@@ -96,7 +101,7 @@ authenticated GitHub CLI in this repository.
    after runtime, database or integration changes. Report skipped checks honestly.
 2. Stage only intended paths using `git add -- PATHS`. Review
    `git diff --cached --check` and `git diff --cached`. Commit focused changes.
-   Verify the current branch is your task branch before `git push -u origin HEAD`.
+   Verify the current branch is your own personal or task branch before `git push -u origin HEAD`.
    Never force-push shared history or push feature changes to main.
 3. Check `gh pr list --head BRANCH` to avoid duplicates. Open a draft with
    `gh pr create --draft --base main --head BRANCH --title "..." --body-file FILE`.
