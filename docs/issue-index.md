@@ -22,3 +22,11 @@
 | 17 | [#18 تجهيز README وخطة التطوير](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues/18) | A | B |
 | 18 | [#19 جمع الأدلة وسيناريو العرض](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues/19) | C | A |
 | 19 | [#20 بروفة وإصدار التسليم](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues/20) | B | C |
+
+## Stage filters
+
+- [Backlog](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues?q=is%3Aissue%20label%3A%22stage%3A%20Backlog%22)
+- [Ready](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues?q=is%3Aissue%20label%3A%22stage%3A%20Ready%22)
+- [In progress](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues?q=is%3Aissue%20label%3A%22stage%3A%20In%20progress%22)
+- [Review](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues?q=is%3Aissue%20label%3A%22stage%3A%20Review%22)
+- [Done](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues?q=is%3Aissue%20label%3A%22stage%3A%20Done%22)
