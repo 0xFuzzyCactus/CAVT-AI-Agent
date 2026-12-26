@@ -41,3 +41,13 @@ def test_issue_import_reuses_existing_numbers() -> None:
     assert len(tasks()) == len(stored) == 20
     assert "#103 #104 #105" in first["06"]["body"]
     assert first["00"]["body"].count("- [ ]") == 4
+
+
+def test_sync_uses_closing_reference_and_actual_url() -> None:
+    from scripts.team_board import targets
+
+    plan = {row[0]: {**DONE, "html_url": "example/" + row[0]} for row in tasks()}
+    plan["03"] = {**OPEN, "html_url": "example/44"}
+    linked = [{"isDraft": False, "closingIssuesReferences": [{"url": "example/44"}]}]
+    with patch("scripts.team_board.gh", return_value=linked):
+        assert targets(plan)["03"] == "Review"

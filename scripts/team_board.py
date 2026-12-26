@@ -87,6 +87,58 @@ def stage(issue: dict, deps: list, prs: list) -> str:
     return "In progress" if prs or issue["assignees"] else "Ready"
 
 
+def targets(plan: dict) -> dict:
+    pulls = gh(
+        "pr",
+        "list",
+        "--repo",
+        REPO,
+        "--base",
+        "main",
+        "--limit",
+        "100",
+        "--json",
+        "isDraft,closingIssuesReferences",
+    )
+    result = {}
+    for key, _, _, _, deps, _, _ in tasks():
+        issue = plan[key]
+        url = issue["html_url"]
+        linked = [p for p in pulls if any(r["url"] == url for r in p["closingIssuesReferences"])]
+        target = stage(issue, [plan[d] for d in deps.split() if d != "-"], linked)
+        result[key] = target
+    return result
+
+
+def labels() -> None:
+    from urllib.parse import quote
+
+    plan = issues()
+    desired = targets(plan)
+    names = {f"stage: {name}" for name in STAGES}
+    path = f"repos/{REPO}"
+    present = {label["name"] for label in gh("api", f"{path}/labels?per_page=100")}
+    colors = ["cfd3d7", "a2eeef", "1d76db", "8957e5", "0e8a16"]
+    palette = dict(zip([f"stage: {s}" for s in STAGES], colors, strict=True))
+    palette["blocked"] = "b60205"
+    for name, color in palette.items():
+        if name not in present:
+            gh("api", f"{path}/labels", payload={"name": name, "color": color})
+    for key, issue in plan.items():
+        url = f"{path}/issues/{issue['number']}/labels"
+        expected = f"stage: {desired[key]}"
+        current = names & {label["name"] for label in issue["labels"]}
+        if expected not in current:
+            gh("api", url, payload={"labels": [expected]})
+        for old in current - {expected}:
+            gh("api", "--method", "DELETE", f"{url}/{quote(old, safe='')}")
+    verified = issues()
+    for key, issue in verified.items():
+        stages = names & {label["name"] for label in issue["labels"]}
+        if stages != {f"stage: {desired[key]}"}:
+            raise RuntimeError(f"Unverified stage on task {key}")
+
+
 def sync(number: str, add: bool = False) -> None:
     plan = issues()
     project = gh("project", "view", number, "--owner", OWNER, "--format", "json")
@@ -112,19 +164,8 @@ def sync(number: str, add: bool = False) -> None:
     options = {opt["name"]: opt["id"] for opt in field["options"]}
     items = gh("project", "item-list", *args, "--limit", "100")["items"]
     by_url = {i["content"].get("url"): i for i in items}
-    pulls = gh(
-        "pr",
-        "list",
-        "--repo",
-        REPO,
-        "--base",
-        "main",
-        "--limit",
-        "100",
-        "--json",
-        "isDraft,closingIssuesReferences",
-    )
-    for key, _, _, _, deps, _, _ in tasks():
+    desired = targets(plan)
+    for key in plan:
         issue = plan[key]
         url = issue["html_url"]
         item = by_url.get(url)
@@ -132,8 +173,7 @@ def sync(number: str, add: bool = False) -> None:
             item = gh("project", "item-add", *args, "--url", url)
         if not item:
             raise ValueError(f"Missing board item {url}")
-        linked = [p for p in pulls if any(r["url"] == url for r in p["closingIssuesReferences"])]
-        target = stage(issue, [plan[d] for d in deps.split() if d != "-"], linked)
+        target = desired[key]
         if item.get(FIELD.lower()) != target:
             gh(
                 "project",
@@ -154,9 +194,11 @@ def sync(number: str, add: bool = False) -> None:
 
 if __name__ == "__main__":
     match sys.argv[1:]:
+        case ["labels"]:
+            labels()
         case ["issues"]:
             issues(create=True)
         case ["sync", n] | ["seed", n] if n.isdecimal():
             sync(n, add=sys.argv[1] == "seed")
         case _:
-            raise SystemExit("Use issues, seed PROJECT_NUMBER or sync PROJECT_NUMBER")
+            raise SystemExit("Use issues, labels, seed PROJECT_NUMBER or sync PROJECT_NUMBER")

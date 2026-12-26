@@ -11,7 +11,7 @@ on:
 
 permissions:
   contents: read
-  issues: read
+  issues: write
   pull-requests: read
 
 concurrency:
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   reconcile:
-    if: github.repository == '0xFuzzyCactus/CAVT-AI-Agent' && vars.CAVT_PROJECT_NUMBER != ''
+    if: github.repository == '0xFuzzyCactus/CAVT-AI-Agent'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -29,7 +29,12 @@ jobs:
         with:
           ref: refs/heads/main
           persist-credentials: false
+      - name: Update stage labels on plan issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/team_board.py labels
       - name: Reconcile assignments, dependencies and linked PRs
+        if: vars.CAVT_PROJECT_NUMBER != ''
         env:
           GH_TOKEN: ${{ secrets.CAVT_PROJECT_TOKEN }}
           PROJECT_NUMBER: ${{ vars.CAVT_PROJECT_NUMBER }}

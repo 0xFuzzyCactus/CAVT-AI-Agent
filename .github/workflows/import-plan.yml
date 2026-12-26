@@ -1,62 +1,45 @@
-name: Import the approved CAVT plan once
+name: Initialize issue stages on the setup branch
 on:
   push:
     branches: [codex/team-workflow]
-permissions: {}
+    paths: [.github/workflows/import-plan.yml]
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
 jobs:
-  import:
-    if: github.event.created && github.repository == '0xFuzzyCactus/CAVT-AI-Agent'
+  initialize:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      issues: write
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Import missing issues by stable plan ID
+      - run: python3 scripts/team_board.py labels
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/team_board.py issues
-  index:
-    needs: import
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
+  links:
+    needs: initialize
     permissions:
       contents: write
-      issues: read
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          persist-credentials: false
-      - name: Verify the 20 links and add a team index to the setup branch
+      - name: Include verified issue filters in the index
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
-          import base64
-          from scripts.team_board import gh, issues, tasks, REPO
-          plan=issues()
-          lines=["# CAVT · Team issues", "", "| Plan | GitHub | Owner | Reviewer |", "|---|---|---|---|"]
-          for k,_,owner,reviewer,_,title,_ in tasks():
-              n=int(plan[k]["number"])
-              lines.append(f"| {k} | [#{n} {title}](https://github.com/{REPO}/issues/{n}) | {owner} | {reviewer} |")
-          content=base64.b64encode(("\n".join(lines)+"\n").encode()).decode()
-          gh("api","--method","PUT",f"repos/{REPO}/contents/docs/issue-index.md",
-             payload={"branch":"codex/team-workflow","message":"docs: link the verified plan issues","content":content})
+          import base64,json,subprocess
+          from urllib.parse import quote
+          path="repos/0xFuzzyCactus/CAVT-AI-Agent/contents/docs/issue-index.md"
+          f=json.loads(subprocess.check_output(["gh","api",path+"?ref=codex/team-workflow"]))
+          text=base64.b64decode(f["content"]).decode()
+          if "## Stage filters" in text:
+              raise SystemExit(0)
+          text+="\n## Stage filters\n\n"
+          for stage in ["Backlog","Ready","In progress","Review","Done"]:
+              q=quote('is:issue label:"stage: '+stage+'"')
+              text+=f"- [{stage}](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues?q={q})\n"
+          data=dict(branch="codex/team-workflow",sha=f["sha"],message="docs: add verified issue stage filters",content=base64.b64encode(text.encode()).decode())
+          subprocess.run(["gh","api","--method","PUT",path,"--input","-","--silent"],input=json.dumps(data),text=True,check=True)
           PY
-  draft:
-    needs: index
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
-      contents: read
-    steps:
-      - name: Request team review without closing task 00
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh pr create --repo 0xFuzzyCactus/CAVT-AI-Agent --draft --base main --head codex/team-workflow \
-            --title "Coordinate task assignment, board stages and AI pull requests" \
-            --body "Review AGENTS.md, CONTRIBUTING.md, issue links and board sync. Local make check passed (18 tests). Confirm all three human reviews separately on task 00. Board automation needs project access and the protected main workflow."

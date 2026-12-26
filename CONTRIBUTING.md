@@ -43,3 +43,15 @@ and supports manual dispatch. Set repository variable `CAVT_PROJECT_NUMBER`
 and Actions secret `CAVT_PROJECT_TOKEN` with project write and issue and PR
 read access. Use a dedicated credential, never a developer's CLI session.
 Do not expose it to PR code. The workflow reads only trusted main.
+
+See [the issue index](docs/issue-index.md) for the actual issue numbers. The
+workflow also updates one stage label per issue with the repository token.
+Other labels are preserved. The blocked label takes precedence for open tasks.
+The project step needs the separate project credential described above.
+
+For initial setup only, the owner can run `python3 -m scripts.configure_github board`
+to link the private project, seed cards, create the Stage view and set the
+project number. The separate admin command `python3 -m scripts.configure_github protect`
+requests one approval, dismissal of stale reviews, resolution of discussions,
+an up-to-date branch with a passing verify check, enforcement for admins and
+no force pushes or deletion. Existing rules are left untouched.
