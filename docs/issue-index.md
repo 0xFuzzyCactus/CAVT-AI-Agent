@@ -30,3 +30,9 @@
 - [In progress](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues?q=is%3Aissue%20label%3A%22stage%3A%20In%20progress%22)
 - [Review](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues?q=is%3Aissue%20label%3A%22stage%3A%20Review%22)
 - [Done](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues?q=is%3Aissue%20label%3A%22stage%3A%20Done%22)
+
+## Team branches
+
+- [Ahmad](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/tree/Ahmad)
+- [hadi](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/tree/hadi)
+- [abu_wardeh](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/tree/abu_wardeh)
