@@ -2,47 +2,18 @@ name: Translate the 20 verified issue titles
 on:
   push:
     branches: [codex/team-workflow]
-    paths: [TASKS.csv]
+    paths: [.github/workflows/name-owners.yml]
 permissions: {}
 jobs:
-  names:
+  links:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      issues: write
+      issues: read
+      contents: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-          fetch-depth: 2
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 - <<'PY'
-          from scripts.team_board import REPO, gh, issues, tasks
-          import csv,io,subprocess
-          raw=subprocess.check_output(["git","show","HEAD^:TASKS.csv"]).decode("utf-8-sig")
-          previous={r[0]:r[5] for r in list(csv.reader(io.StringIO(raw)))[1:]}
-          plan=issues()
-          for key,_,_,_,_,title,_ in tasks():
-              n=plan[key]["number"]
-              assert n==int(key)+1
-              url=f"repos/{REPO}/issues/{n}"
-              original=plan[key]["title"]
-              new=f"[{key}] {title}"
-              if original!=new:
-                  assert original==f"[{key}] {previous[key]}"
-                  gh("api","-X","PATCH",url,payload={"title":new})
-          verified=issues()
-          for key,_,_,_,_,title,_ in tasks():
-              assert verified[key]["title"]==f"[{key}] {title}"
-          PY
-  links:
-    needs: names
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -52,13 +23,16 @@ jobs:
           f=json.loads(subprocess.check_output(["gh","api",path+"?ref=codex/team-workflow"]))
           text=base64.b64decode(f["content"]).decode()
           import re
+          from scripts.team_board import tasks
+          expected=tasks()
           index=json.loads(subprocess.check_output(["gh","api","repos/0xFuzzyCactus/CAVT-AI-Agent/issues?state=all&per_page=100"]))
           titles={i["number"]:i["title"] for i in index}
           for n in range(1,21):
               title=titles[n].split("] ",1)[1]
-              assert title.isascii()
+              assert title.isascii() and title==expected[n-1][5]
               text,count=re.subn(rf"\[#{n} [^\]]+\]",f"[#{n} {title}]",text)
               assert count==1
+          if text==base64.b64decode(f["content"]).decode(): raise SystemExit(0)
           payload=dict(branch="codex/team-workflow",sha=f["sha"],message="docs: index the 20 verified English issue titles",content=base64.b64encode(text.encode()).decode())
           subprocess.run(["gh","api","-X","PUT",path,"--input","-","--silent"],input=json.dumps(payload),text=True,check=True)
           PY
