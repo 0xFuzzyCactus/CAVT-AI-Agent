@@ -51,3 +51,26 @@ def test_sync_uses_closing_reference_and_actual_url() -> None:
     linked = [{"isDraft": False, "closingIssuesReferences": [{"url": "example/44"}]}]
     with patch("scripts.team_board.gh", return_value=linked):
         assert targets(plan)["03"] == "Review"
+
+
+def test_existing_protection_is_never_replaced() -> None:
+    from scripts.configure_github import protect
+
+    with patch("scripts.configure_github.gh", side_effect=[{"protected": True}, {}]) as api:
+        protect()
+    assert all("payload" not in call.kwargs for call in api.call_args_list)
+
+
+def test_new_protection_requires_review_and_ci() -> None:
+    from scripts.configure_github import protect
+
+    checks = {"check_runs": [{"name": "verify", "app": {"slug": "github-actions"}}]}
+    with patch(
+        "scripts.configure_github.gh", side_effect=[{"protected": False}, checks, {}, {}]
+    ) as api:
+        protect()
+    rules = api.call_args_list[2].kwargs["payload"]
+    assert rules["required_pull_request_reviews"]["required_approving_review_count"] == 1
+    assert rules["required_status_checks"] == {"strict": True, "contexts": ["verify"]}
+    assert rules["enforce_admins"]
+    assert not rules["allow_deletions"] and not rules["allow_force_pushes"]

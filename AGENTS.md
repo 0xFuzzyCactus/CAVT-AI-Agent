@@ -74,6 +74,8 @@ authenticated GitHub CLI in this repository.
 ### Claim a task
 
 1. Check `gh auth status`, `git status -sb`, and `gh issue list --state open`.
+   Use [the verified issue index](docs/issue-index.md) and its stage filters.
+   Task 00 is [issue #1](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues/1).
    Match the plan ID in square brackets to TASKS.csv. Read the actual GitHub
    issue with `gh issue view N`, replacing N with its GitHub number throughout.
    Verify the owner role, acceptance criteria, dependency links, and reviewer.

@@ -30,7 +30,7 @@ targeting main means Review. GitHub closure as completed means Done.
 Include `Closes #N` in the PR body for automatic linking and closure. Reopening
 or closing a PR without merge recomputes the stage from current data.
 
-The maintainer uses GitHub CLI with repository and project access.
+The maintainer uses GitHub CLI with repository and project access and Python 3.12.
 Run `python3 scripts/team_board.py issues` to import missing plan issues.
 Use a dedicated private project named `CAVT AI Agent · Team delivery` linked
 to the repo. Run `python3 scripts/team_board.py seed NUMBER` to populate the
