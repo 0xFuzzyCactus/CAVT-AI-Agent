@@ -1,0 +1,38 @@
+name: Sync team board
+on:
+  issues:
+    types: [assigned, unassigned, closed, reopened, labeled, unlabeled]
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, edited, ready_for_review, converted_to_draft, closed]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * *'
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: cavt-team-board
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    if: github.repository == '0xFuzzyCactus/CAVT-AI-Agent' && vars.CAVT_PROJECT_NUMBER != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Only use trusted main. Never check out PR code or interpolate event text.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - name: Reconcile assignments, dependencies and linked PRs
+        env:
+          GH_TOKEN: ${{ secrets.CAVT_PROJECT_TOKEN }}
+          PROJECT_NUMBER: ${{ vars.CAVT_PROJECT_NUMBER }}
+        run: |
+          test -n "$GH_TOKEN" || { echo "::error::Missing CAVT_PROJECT_TOKEN"; exit 1; }
+          python3 scripts/team_board.py sync "$PROJECT_NUMBER"
