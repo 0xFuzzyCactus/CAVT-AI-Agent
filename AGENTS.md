@@ -86,7 +86,7 @@ feature works.
   `source_ref`, `page`, date, status, language, OCR quality and access rules.
   Keep roles and raw internal records out of UI responses.
 - The planned [query](contracts/query.json) body contains only `query` and `language`. [Responses](contracts/response.json) use
-  `answer`, `citations`, `warnings` and nullable `filing_suggestion`. Cite an
+  `answer`, `citations`, `warnings` and nullable `filing_suggestion`. Cite each
   record by `document_id`, `source`, `source_ref` and page when available.
   Include only authorized evidence. Preserve unknown status, distinguish
   drafts and superseded versions, and flag missing or conflicting evidence.
