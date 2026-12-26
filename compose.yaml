@@ -1,0 +1,61 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+    environment:
+      POSTGRES_DB: cavt
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python3 scripts/setup_env.py --env-only}
+      CAVT_DB_PASSWORD: ${CAVT_DB_PASSWORD:?Generate a local app password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/01-cavt.sql:ro,Z
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "cavt"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    image: cavt-agent-dev:local
+    pull_policy: build
+    environment:
+      PGHOST: db
+      PGPASSWORD: ${CAVT_DB_PASSWORD:?Generate a local app password}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=4)"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  ui:
+    image: cavt-agent-dev:local
+    pull_policy: never
+    command: ["python", "-m", "streamlit", "run", "src/ui/app.py", "--server.address=0.0.0.0", "--server.headless=true", "--server.port=8501"]
+    environment:
+      CAVT_API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:${UI_PORT:-8501}:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+volumes:
+  pgdata:

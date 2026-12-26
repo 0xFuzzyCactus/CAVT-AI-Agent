@@ -1,0 +1,13 @@
+*
+!requirements.txt
+!scripts/
+scripts/*
+!scripts/setup_env.py
+!src/
+!src/**
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/*.pdf
+**/*.key
+**/*.pem

@@ -1,0 +1,16 @@
+{
+  "id": "DOC-001",
+  "title": "إجراءات المشتريات",
+  "source": "DIWAN",
+  "source_ref": "DIWAN-001",
+  "language": "ar",
+  "department": "Procurement",
+  "status": "approved",
+  "version": 3,
+  "family_id": "PROC-001",
+  "date": "2026-05-10",
+  "access_roles": ["manager"],
+  "page": 4,
+  "text": "اعتُمد الإصدار الثالث من إجراءات المشتريات.",
+  "ocr_quality": null
+}

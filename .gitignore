@@ -1,0 +1,46 @@
+# Environment, credentials and machine-specific files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.tools/
+.local/
+.venv/
+.agents/
+.codex/
+.aws/
+.idea/
+.vscode/
+.DS_Store
+.streamlit/secrets.toml
+
+# Python and test output
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+dist/
+build/
+
+# Local records and artefacts. Commit only reviewed, shareable fixtures.
+*.pdf
+*.docx
+*.xlsx
+*.pptx
+*.log
+*.sqlite*
+*.dump
+*.traineddata
+*.safetensors
+*.gguf
+*.pt
+data/*
+!data/README.md
+!data/fixtures/
+models/
+indexes/
