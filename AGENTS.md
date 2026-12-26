@@ -15,11 +15,11 @@ as planned until tested.
 
 | Owner | Paths | Responsibilities |
 | --- | --- | --- |
-| A · Ahmad (`Ahmad`) · AI | `src/agent/`, retrieval, grounding and filing tests | Model selection, multilingual retrieval and ranking, citations, version logic, summaries, classification, follow-ups |
-| B · Hadi (`hadi`) · Systems | `src/api/`, `src/connectors/`, `scripts/`, Compose, CI, actions and load tests | Authentication, authorization, API, read-only connectors, simulated review, audit, runtime and cost |
-| C · abu_wardeh (`abu_wardeh`) · Data, UI, QA | `src/ingestion/`, `src/ui/`, safe fixtures, permission and integration tests | PDF/OCR, metadata, chunking, indexing, Arabic RTL and English UX, independent evidence collection |
+| A · Ahmad · `YAZALAMEEH` (`Ahmad`) · AI | `src/agent/`, retrieval, grounding and filing tests | Model selection, multilingual retrieval and ranking, citations, version logic, summaries, classification, follow-ups |
+| B · Hadi · `0xFuzzyCactus` (`hadi`) · Systems | `src/api/`, `src/connectors/`, `scripts/`, Compose, CI, actions and load tests | Authentication, authorization, API, read-only connectors, simulated review, audit, runtime and cost |
+| C · abu_wardeh · `AbuWardeh07` (`abu_wardeh`) · Data, UI, QA | `src/ingestion/`, `src/ui/`, safe fixtures, permission and integration tests | PDF/OCR, metadata, chunking, indexing, Arabic RTL and English UX, independent evidence collection |
 
-The names in parentheses are existing, case-sensitive personal branches.
+The login before each branch is confirmed by the team. The names in parentheses are existing, case-sensitive personal branches.
 Use only the branch of the developer you represent. Never infer a GitHub login
 from a name or a branch. B coordinates changes to this file. Each owner writes their module's tests and
 documentation. Coordinate changes with affected owners before crossing boundaries.
@@ -86,7 +86,9 @@ authenticated GitHub CLI in this repository.
    person's assigned work. If blocked, record the reason and blocking issue,
    add the blocked label when authorized and remove it when resolved. Do not
    work around a dependency or claim a human sign-off.
-3. Claim with `gh issue edit N --add-assignee @me`. Verify the assignee again
+3. Verify your login matches the assignee. For unassigned work in your role
+   use `gh issue edit N --add-assignee @me` when authorized. Mark the start
+   with `gh issue edit N --add-label working`. Verify the assignee again
    before editing. On a clean checkout run `git fetch origin`. For the named
    branch use `git switch BRANCH`, then `git merge --ff-only origin/BRANCH`.
    Check `git log --oneline origin/main..HEAD` for unrelated work. Keep one
@@ -114,8 +116,8 @@ authenticated GitHub CLI in this repository.
    Never approve your own work, merge without explicit permission, or change
    protection settings to get around a failed check.
 5. After the reviewed merge, verify GitHub closed the intended issue as completed.
-   Close review-only tasks separately after all human checks. Verify the Stage
-   field on the board. If sync is unavailable, report it and update manually
+   Close review-only tasks separately after all human checks. Verify Status on the
+   [team board](https://github.com/users/0xFuzzyCactus/projects/1/views/2). If sync is unavailable, report it and update manually
    when authorized. See [board operations](CONTRIBUTING.md). Do not mark work
    Done just because it was pushed.
 

@@ -23,9 +23,9 @@ The GitHub Actions workflow runs on PRs and pushes to main without model credent
 
 ## Board operations
 
-The dedicated Stage field follows the issue, not the PR. Backlog holds tasks
+[Team board](https://github.com/users/0xFuzzyCactus/projects/1/views/2) uses the built-in Status field on issues. Backlog holds tasks
 with incomplete dependencies or a `blocked` label. Unblocked work is Ready.
-Assignment or a linked draft means In progress. A linked open non-draft PR
+The working label or a linked draft means In progress. A linked open non-draft PR
 targeting main means Review. GitHub closure as completed means Done.
 Include `Closes #N` in the PR body for automatic linking and closure. Reopening
 or closing a PR without merge recomputes the stage from current data.
@@ -34,8 +34,12 @@ The maintainer uses GitHub CLI with repository and project access and Python 3.1
 Run `python3 scripts/team_board.py issues` to import missing plan issues.
 Use a dedicated private project named `CAVT AI Agent · Team delivery` linked
 to the repo. Run `python3 scripts/team_board.py seed NUMBER` to populate the
-project. Group the board columns by Stage. To refresh on demand run
+project. Group the board columns by Status. To refresh on demand run
 `python3 scripts/team_board.py sync NUMBER`. Use the actual project number.
+
+Issues are preassigned. Add `working` when you start and remove it when releasing
+a task. Native project workflows cover new items, linked pull requests and closure.
+Leave the auto-close rule in mind when moving cards to Done.
 
 After review and merge, the team-board workflow handles issue assignments,
 labels, closure, reopening, and PR lifecycle events. It also reconciles daily
@@ -49,8 +53,8 @@ workflow also updates one stage label per issue with the repository token.
 Other labels are preserved. The blocked label takes precedence for open tasks.
 The project step needs the separate project credential described above.
 
-For initial setup only, the owner can run `python3 -m scripts.configure_github board`
-to link the private project, seed cards, create the Stage view and set the
+For initial setup, configure the five Status options listed above first. Then the owner can run `python3 -m scripts.configure_github board`
+to link the private project, seed cards, create the Status view and set the
 project number. The separate admin command `python3 -m scripts.configure_github protect`
 requests one approval, dismissal of stale reviews, resolution of discussions,
 an up-to-date branch with a passing verify check, enforcement for admins and

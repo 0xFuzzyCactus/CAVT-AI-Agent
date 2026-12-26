@@ -13,7 +13,8 @@ DONE = {"state": "closed", "state_reason": "completed"}
     [
         (OPEN, [OPEN], [], "Backlog"),
         (OPEN, [DONE], [], "Ready"),
-        ({**OPEN, "assignees": ["owner"]}, [], [], "In progress"),
+        ({**OPEN, "assignees": ["owner"]}, [], [], "Ready"),
+        ({**OPEN, "labels": [{"name": "working"}]}, [], [], "In progress"),
         (OPEN, [], [{"isDraft": True}], "In progress"),
         (OPEN, [], [{"isDraft": False}], "Review"),
         ({**OPEN, "labels": [{"name": "blocked"}]}, [], [], "Backlog"),

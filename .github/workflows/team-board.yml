@@ -39,5 +39,8 @@ jobs:
           GH_TOKEN: ${{ secrets.CAVT_PROJECT_TOKEN }}
           PROJECT_NUMBER: ${{ vars.CAVT_PROJECT_NUMBER }}
         run: |
-          test -n "$GH_TOKEN" || { echo "::error::Missing CAVT_PROJECT_TOKEN"; exit 1; }
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::Project sync skipped. Configure CAVT_PROJECT_TOKEN for all stages."
+            exit 0
+          fi
           python3 scripts/team_board.py sync "$PROJECT_NUMBER"

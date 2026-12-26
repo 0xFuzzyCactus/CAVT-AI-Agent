@@ -9,7 +9,7 @@ from pathlib import Path
 REPO = "0xFuzzyCactus/CAVT-AI-Agent"
 OWNER = REPO.split("/")[0]
 TITLE = "CAVT AI Agent · Team delivery"
-FIELD = "Stage"
+FIELD = "Status"
 STAGES = ["Backlog", "Ready", "In progress", "Review", "Done"]
 CSV = Path(__file__).resolve().parents[1] / "TASKS.csv"
 
@@ -84,7 +84,8 @@ def stage(issue: dict, deps: list, prs: list) -> str:
         return "Backlog"
     if any(not pr["isDraft"] for pr in prs):
         return "Review"
-    return "In progress" if prs or issue["assignees"] else "Ready"
+    started = any(label["name"] == "working" for label in issue["labels"])
+    return "In progress" if prs or started else "Ready"
 
 
 def targets(plan: dict) -> dict:
@@ -121,6 +122,7 @@ def labels() -> None:
     colors = ["cfd3d7", "a2eeef", "1d76db", "8957e5", "0e8a16"]
     palette = dict(zip([f"stage: {s}" for s in STAGES], colors, strict=True))
     palette["blocked"] = "b60205"
+    palette["working"] = "0969da"
     for name, color in palette.items():
         if name not in present:
             gh("api", f"{path}/labels", payload={"name": name, "color": color})
@@ -147,21 +149,11 @@ def sync(number: str, add: bool = False) -> None:
     args = [number, "--owner", OWNER, "--format", "json"]
     fields = gh("project", "field-list", *args)["fields"]
     field = next((f for f in fields if f["name"] == FIELD), None)
-    if not field and add:
-        field = gh(
-            "project",
-            "field-create",
-            *args,
-            "--name",
-            FIELD,
-            "--data-type",
-            "SINGLE_SELECT",
-            "--single-select-options",
-            ",".join(STAGES),
-        )
     if not field:
         raise ValueError("Missing project field")
     options = {opt["name"]: opt["id"] for opt in field["options"]}
+    if not set(STAGES) <= options.keys():
+        raise ValueError("Configure the five Status options in CONTRIBUTING.md before seeding")
     items = gh("project", "item-list", *args, "--limit", "100")["items"]
     by_url = {i["content"].get("url"): i for i in items}
     desired = targets(plan)

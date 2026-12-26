@@ -79,12 +79,11 @@ def board() -> None:
         (v for v in views if v["name"] == "Team board" and v["layout"] == "BOARD_LAYOUT"), None
     )
     if not view:
-        uid = gh("api", "user")["id"]
         result = gh(
             "api",
             "-H",
             VERSION,
-            f"users/{uid}/projectsV2/{n}/views",
+            f"users/{OWNER}/projectsV2/{n}/views",
             payload={"name": "Team board", "layout": "board", "vertical_group_by": [stage_id]},
         )
         view = result.get("value", result)
