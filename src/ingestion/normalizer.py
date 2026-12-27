@@ -9,6 +9,7 @@ Maintaining two forms solves a classic Arabic IR trade-off:
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from src.ingestion.schemas import LanguageCode
 
@@ -40,8 +41,9 @@ _ARABIC_SEARCH_TABLE = str.maketrans(
 
 
 def normalize_for_display(text: str) -> str:
-    """Clean invisible control characters and extra whitespace while preserving orthography."""
-    cleaned = _INVISIBLE_CONTROL_RE.sub("", text)
+    """Normalize Arabic Presentation Forms (NFKC) and strip invisible control characters."""
+    normalized = unicodedata.normalize("NFKC", text)
+    cleaned = _INVISIBLE_CONTROL_RE.sub("", normalized)
     lines = [_WHITESPACE_RE.sub(" ", line).strip() for line in cleaned.splitlines()]
     return "\n".join(line for line in lines if line).strip()
 
