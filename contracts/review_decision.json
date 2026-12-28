@@ -1,0 +1,35 @@
+{
+  "request": {
+    "action_id": "ACT-2026-0001",
+    "document_id": "DOC-002",
+    "decision": "override",
+    "confirmed": true,
+    "override": {
+      "category": "Training Reports",
+      "owner_department": "Human Resources",
+      "folder": "/Shared/HR/Training/2026/Q2",
+      "tags": ["training", "report", "hr", "q2"],
+      "guide_ref": "GUIDE-TRN-01",
+      "rationale": "تعديل المراجع لتصنيف التقرير ضمن الربع الثاني."
+    },
+    "reason": "تحديث المسار الفرعي للربع الثاني بعد المراجعة البشرية."
+  },
+  "audit_record": {
+    "audit_id": "AUD-2026-0001",
+    "action_id": "ACT-2026-0001",
+    "document_id": "DOC-002",
+    "actor": "manager.demo",
+    "decision": "override",
+    "decided_at": "2026-05-10T10:15:00Z",
+    "simulated": true,
+    "source_modified": false,
+    "applied_filing": {
+      "category": "Training Reports",
+      "owner_department": "Human Resources",
+      "folder": "/Shared/HR/Training/2026/Q2",
+      "tags": ["training", "report", "hr", "q2"],
+      "guide_ref": "GUIDE-TRN-01",
+      "rationale": "تعديل المراجع لتصنيف التقرير ضمن الربع الثاني."
+    }
+  }
+}
