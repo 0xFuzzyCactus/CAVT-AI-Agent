@@ -2,6 +2,15 @@
 
 from src.agent.agent import AgentRunResult, DocumentationAgent
 from src.agent.citations import build_verified_citations, evidence_to_citation
+from src.agent.classification import (
+    FilingLLMOutput,
+    FilingRecommendationResult,
+    GuideEntry,
+    ReviewerOverrideResult,
+    apply_reviewer_override,
+    parse_guide_entries,
+    recommend_filing,
+)
 from src.agent.config import (
     DEFAULT_EMBEDDING_DIMENSIONS,
     DEFAULT_EMBEDDING_MODEL,
@@ -40,19 +49,26 @@ __all__ = [
     "DocumentationAgent",
     "EmbeddingProvider",
     "FamilyVersionResolution",
+    "FilingLLMOutput",
+    "FilingRecommendationResult",
     "GeminiEmbeddingClient",
     "GeminiLLMClient",
     "GroundedLLMOutput",
+    "GuideEntry",
     "IndexedDocument",
     "LLMProvider",
     "RetrievalOutput",
+    "ReviewerOverrideResult",
     "TimelineEntry",
     "VersioningReport",
+    "apply_reviewer_override",
     "build_chronological_timeline",
     "build_verified_citations",
     "detect_evidence_conflicts",
     "evidence_to_citation",
     "normalize_vector",
+    "parse_guide_entries",
+    "recommend_filing",
     "rerank_candidates",
     "resolve_versions",
     "summarize_partner_agreement",

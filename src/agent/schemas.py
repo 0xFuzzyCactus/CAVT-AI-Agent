@@ -104,6 +104,8 @@ class FilingSuggestion(BaseModel):
     tags: list[str] = Field(default_factory=list)
     guide_ref: str
     rationale: str
+    requires_human_approval: bool = True
+    editable_by_reviewer: bool = True
 
 
 class QueryRequest(BaseModel):

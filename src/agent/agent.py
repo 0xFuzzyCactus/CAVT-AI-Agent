@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from src.agent.citations import build_verified_citations, default_citations_from_evidence
+from src.agent.classification import FilingRecommendationResult, recommend_filing
 from src.agent.llm import LLMProvider
 from src.agent.retrieval import BilingualRetriever, IndexedDocument
 from src.agent.schemas import AgentResponse, AuthorizedEvidence, LanguageCode, QueryRequest
@@ -220,5 +221,56 @@ class DocumentationAgent:
             response=summary.response,
             timeline=summary.timeline,
             conflicts=summary.conflicts,
+            latency_ms=total_ms,
+        )
+
+    def recommend_filing_from_evidence(
+        self,
+        request: QueryRequest,
+        authorized_evidence: Sequence[AuthorizedEvidence],
+        *,
+        document_title: str | None = None,
+        document_text: str | None = None,
+    ) -> FilingRecommendationResult:
+        """Recommend category, owner, folder, and tags from authorized guide evidence (T4)."""
+        return recommend_filing(
+            request,
+            authorized_evidence,
+            llm=self._llm,
+            document_title=document_title,
+            document_text=document_text,
+        )
+
+    def recommend_filing_query(
+        self,
+        request: QueryRequest,
+        authorized_corpus: Sequence[IndexedDocument],
+        *,
+        document_title: str | None = None,
+        document_text: str | None = None,
+        top_k: int = 5,
+        min_similarity: float = 0.0,
+    ) -> FilingRecommendationResult:
+        """Retrieve authorized guide records and generate a T4 filing recommendation."""
+        if self._retriever is None:
+            raise ValueError("A BilingualRetriever is required for recommend_filing_query().")
+
+        started = time.perf_counter()
+        retrieval_out = self._retriever.retrieve(
+            request.query,
+            authorized_corpus,
+            top_k=top_k,
+            min_similarity=min_similarity,
+        )
+        filing = self.recommend_filing_from_evidence(
+            request,
+            retrieval_out.results,
+            document_title=document_title,
+            document_text=document_text,
+        )
+        total_ms = round((time.perf_counter() - started) * 1000.0, 2)
+        return FilingRecommendationResult(
+            response=filing.response,
+            guide_entries=filing.guide_entries,
             latency_ms=total_ms,
         )
