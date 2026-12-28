@@ -1,9 +1,9 @@
 """Core AI Documentation Officer orchestrator (Member A).
 
-Coordinates authorized retrieval/reranking, version resolution, grounded LLM
-generation, and citation verification while strictly preserving the shared
-4-key ``AgentResponse`` contract (``answer``, ``citations``, ``warnings``,
-``filing_suggestion``).
+Coordinates authorized retrieval/reranking, version resolution, agreement
+summarization with conflict detection, grounded LLM generation, and citation
+verification while strictly preserving the shared 4-key ``AgentResponse``
+contract (``answer``, ``citations``, ``warnings``, ``filing_suggestion``).
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ from src.agent.citations import build_verified_citations, default_citations_from
 from src.agent.llm import LLMProvider
 from src.agent.retrieval import BilingualRetriever, IndexedDocument
 from src.agent.schemas import AgentResponse, AuthorizedEvidence, LanguageCode, QueryRequest
+from src.agent.summarization import AgreementSummaryResult, summarize_partner_agreement
 from src.agent.versioning import VersioningReport, resolve_versions
 
 
@@ -184,4 +185,40 @@ class DocumentationAgent:
             selected_document_id=run_result.selected_document_id,
             prior_version_ids=run_result.prior_version_ids,
             competing_draft_ids=run_result.competing_draft_ids,
+        )
+
+    def summarize_agreement_from_evidence(
+        self,
+        request: QueryRequest,
+        authorized_evidence: Sequence[AuthorizedEvidence],
+    ) -> AgreementSummaryResult:
+        """Summarize dated correspondence, minutes, and decisions with conflict checks (T2)."""
+        return summarize_partner_agreement(request, authorized_evidence, llm=self._llm)
+
+    def summarize_agreement_query(
+        self,
+        request: QueryRequest,
+        authorized_corpus: Sequence[IndexedDocument],
+        *,
+        top_k: int = 5,
+        min_similarity: float = 0.0,
+    ) -> AgreementSummaryResult:
+        """Retrieve authorized records and produce a dated, conflict-aware summary (T2)."""
+        if self._retriever is None:
+            raise ValueError("A BilingualRetriever is required for summarize_agreement_query().")
+
+        started = time.perf_counter()
+        retrieval_out = self._retriever.retrieve(
+            request.query,
+            authorized_corpus,
+            top_k=top_k,
+            min_similarity=min_similarity,
+        )
+        summary = self.summarize_agreement_from_evidence(request, retrieval_out.results)
+        total_ms = round((time.perf_counter() - started) * 1000.0, 2)
+        return AgreementSummaryResult(
+            response=summary.response,
+            timeline=summary.timeline,
+            conflicts=summary.conflicts,
+            latency_ms=total_ms,
         )
