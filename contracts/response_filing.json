@@ -1,0 +1,21 @@
+{
+  "answer": "وفق دليل التصنيف (GUIDE-TRN-01)، يُحفظ تقرير التدريب ضمن مجلد تقارير التدريب التابع لإدارة الموارد البشرية بعد موافقة المراجع المخوّل.",
+  "citations": [
+    {
+      "document_id": "DOC-002",
+      "source": "SHARED_FOLDERS",
+      "source_ref": "SF-HR-002",
+      "page": 1,
+      "status": "approved"
+    }
+  ],
+  "warnings": [],
+  "filing_suggestion": {
+    "category": "Training Reports",
+    "owner_department": "Human Resources",
+    "folder": "/Shared/HR/Training/2026",
+    "tags": ["training", "report", "hr"],
+    "guide_ref": "GUIDE-TRN-01",
+    "rationale": "يحدد دليل التصنيف مجلد تقارير التدريب تحت إدارة الموارد البشرية."
+  }
+}
