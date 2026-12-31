@@ -143,6 +143,24 @@ def build_theme_css(lang: UiLanguage) -> str:
     border: 1px solid #FED7AA;
   }}
 
+  .cavt-pill-reject {{
+    background: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FECACA;
+  }}
+
+  .cavt-pill-override {{
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FDE68A;
+  }}
+
+  .cavt-pill-safe {{
+    background: #ECFEFF;
+    color: #155E75;
+    border: 1px solid #A5F3FC;
+  }}
+
   .cavt-citation {{
     direction: {direction};
     text-align: {align};
@@ -152,6 +170,30 @@ def build_theme_css(lang: UiLanguage) -> str:
     border-radius: 10px;
     padding: 0.85rem 1rem;
     margin-bottom: 0.7rem;
+  }}
+
+  .cavt-filing-card {{
+    direction: {direction};
+    text-align: {align};
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    {border_edge}: 4px solid #0F2744;
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.9rem;
+    color: #0F172A;
+  }}
+
+  .cavt-audit-card {{
+    direction: {direction};
+    text-align: {align};
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    {border_edge}: 4px solid #0E7C66;
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 0.75rem;
+    color: #0F172A;
   }}
 
   .cavt-citation-header {{
