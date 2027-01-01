@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Protocol, TypeVar
 
 from pydantic import BaseModel, Field
 
@@ -18,10 +18,12 @@ from src.agent.schemas import AuthorizedEvidence, LanguageCode
 from src.agent.versioning import VersioningReport
 
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
+DEFAULT_THINKING_LEVEL = "low"
+SchemaT = TypeVar("SchemaT", bound=BaseModel)
 
 
 class GroundedLLMOutput(BaseModel):
-    """Structured JSON schema returned by the LLM for grounded Q&A."""
+    """Structured JSON schema returned by the LLM for grounded Q&A and summaries."""
 
     answer: str = Field(description="Grounded answer in the requested response language.")
     cited_document_ids: list[str] = Field(
@@ -53,6 +55,25 @@ class LLMProvider(Protocol):
         versioning: VersioningReport,
     ) -> GroundedLLMOutput:
         """Produce a grounded structured answer from authorized evidence."""
+        ...
+
+    def generate_with_prompt(
+        self,
+        *,
+        system_instruction: str,
+        user_payload: str,
+    ) -> GroundedLLMOutput:
+        """Run structured JSON generation with a custom task prompt."""
+        ...
+
+    def generate_structured(
+        self,
+        *,
+        system_instruction: str,
+        user_payload: str,
+        response_model: type[SchemaT],
+    ) -> SchemaT:
+        """Run structured JSON generation validated against any Pydantic schema."""
         ...
 
 
@@ -125,17 +146,23 @@ class GeminiLLMClient:
         *,
         api_key: str | None = None,
         model_name: str = DEFAULT_LLM_MODEL,
+        thinking_level: str = DEFAULT_THINKING_LEVEL,
         client: Any | None = None,
         prompt_filename: str = "qa_procedure.md",
     ) -> None:
         self._api_key = api_key
         self._model_name = model_name
+        self._thinking_level = thinking_level
         self._client = client
         self._prompt_filename = prompt_filename
 
     @property
     def model_name(self) -> str:
         return self._model_name
+
+    @property
+    def thinking_level(self) -> str:
+        return self._thinking_level
 
     def _get_client(self) -> Any:
         if self._client is not None:
@@ -153,6 +180,45 @@ class GeminiLLMClient:
         self._client = genai.Client(api_key=api_key)
         return self._client
 
+    def generate_structured(
+        self,
+        *,
+        system_instruction: str,
+        user_payload: str,
+        response_model: type[SchemaT],
+    ) -> SchemaT:
+        """Call ``client.interactions.create`` validated against ``response_model``."""
+        client = self._get_client()
+        interaction = client.interactions.create(
+            model=self._model_name,
+            system_instruction=system_instruction,
+            input=user_payload,
+            store=False,
+            generation_config={"thinking_level": self._thinking_level},
+            response_format={
+                "type": "text",
+                "mime_type": "application/json",
+                "schema": response_model.model_json_schema(),
+            },
+        )
+        output_text = getattr(interaction, "output_text", None)
+        if not output_text:
+            raise RuntimeError("Gemini returned an empty response for structured generation.")
+        return response_model.model_validate_json(output_text)
+
+    def generate_with_prompt(
+        self,
+        *,
+        system_instruction: str,
+        user_payload: str,
+    ) -> GroundedLLMOutput:
+        """Call ``client.interactions.create`` with structured JSON output and low latency."""
+        return self.generate_structured(
+            system_instruction=system_instruction,
+            user_payload=user_payload,
+            response_model=GroundedLLMOutput,
+        )
+
     def generate_grounded_answer(
         self,
         *,
@@ -161,7 +227,7 @@ class GeminiLLMClient:
         evidence: Sequence[AuthorizedEvidence],
         versioning: VersioningReport,
     ) -> GroundedLLMOutput:
-        """Call ``client.interactions.create`` with strict JSON schema output."""
+        """Generate a grounded procedure/Q&A response using the T1 system prompt."""
         system_instruction = load_prompt(self._prompt_filename)
         user_payload = format_evidence_context(
             query=query,
@@ -169,19 +235,7 @@ class GeminiLLMClient:
             evidence=evidence,
             versioning=versioning,
         )
-        client = self._get_client()
-        interaction = client.interactions.create(
-            model=self._model_name,
+        return self.generate_with_prompt(
             system_instruction=system_instruction,
-            input=user_payload,
-            store=False,
-            response_format={
-                "type": "text",
-                "mime_type": "application/json",
-                "schema": GroundedLLMOutput.model_json_schema(),
-            },
+            user_payload=user_payload,
         )
-        output_text = getattr(interaction, "output_text", None)
-        if not output_text:
-            raise RuntimeError("Gemini returned an empty response for grounded answer generation.")
-        return GroundedLLMOutput.model_validate_json(output_text)

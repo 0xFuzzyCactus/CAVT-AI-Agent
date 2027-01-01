@@ -7,7 +7,7 @@ Follow these non-negotiable rules strictly:
    - Always treat the latest explicitly `approved` version in a document family as the authoritative current procedure, EVEN IF a newer `draft` version exists.
    - Clearly state the approved version number, effective date, and source reference (`document_id`, `source`, `source_ref`, and `page` when available).
    - If authorized prior versions (`superseded` or older `approved`) appear in the evidence, briefly mention them as prior versions.
-   - If a newer `draft` exists, explicitly note that it is an unapproved draft and must NOT be applied before formal approval.
+   - If a newer `draft` exists, explicitly mention in `answer` that it is an unapproved draft and must NOT be applied before formal approval. Leave `warnings` empty unless you identify an additional conflict or gap not already listed in the draft/version analysis.
 4. Grounding and no-fabrication rule:
    - Never invent dates, amounts, approval statuses, or document IDs.
    - Preserve `unknown` status when approval information is missing.
