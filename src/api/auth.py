@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hmac
 import secrets
+import threading
 from collections.abc import Iterable
 from dataclasses import dataclass
 
@@ -28,6 +29,7 @@ class SessionStore:
     """In-memory server-side session registry with revocation and epoch tracking."""
 
     def __init__(self) -> None:
+        self._lock = threading.RLock()
         self._sessions: dict[str, SessionUser] = {}
         self._user_epochs: dict[str, int] = {}
 
@@ -52,13 +54,14 @@ class SessionStore:
         if not session_token.strip():
             raise ValueError("Session token must not be empty")
 
-        self._sessions[session_token] = SessionUser(
-            user_id=user_id,
-            username=username,
-            roles=frozenset(validated_roles),
-            active=True,
-        )
-        self._user_epochs.setdefault(user_id, 0)
+        with self._lock:
+            self._sessions[session_token] = SessionUser(
+                user_id=user_id,
+                username=username,
+                roles=frozenset(validated_roles),
+                active=True,
+            )
+            self._user_epochs.setdefault(user_id, 0)
         return session_token
 
     def verify_token(self, token: str | None) -> SessionUser | None:
@@ -67,10 +70,11 @@ class SessionStore:
             return None
 
         matched_user: SessionUser | None = None
-        for stored_token, user in self._sessions.items():
-            if hmac.compare_digest(stored_token, token):
-                matched_user = user
-                break
+        with self._lock:
+            for stored_token, user in self._sessions.items():
+                if hmac.compare_digest(stored_token, token):
+                    matched_user = user
+                    break
 
         if matched_user is None or not matched_user.active or not matched_user.roles:
             return None
@@ -78,33 +82,36 @@ class SessionStore:
 
     def revoke_session(self, token: str) -> bool:
         """Revoke a session token immediately and bump the user's permission epoch."""
-        user = self._sessions.pop(token, None)
-        if user is None:
-            return False
-        self._bump_epoch(user.user_id)
-        return True
+        with self._lock:
+            user = self._sessions.pop(token, None)
+            if user is None:
+                return False
+            self._bump_epoch(user.user_id)
+            return True
 
     def revoke_user_roles(self, user_id: str, roles_to_revoke: Iterable[RoleName]) -> None:
         """Remove specific roles from all active sessions of ``user_id`` immediately."""
         revoke_set = frozenset(roles_to_revoke)
-        updated: dict[str, SessionUser] = {}
-        for token, user in self._sessions.items():
-            if user.user_id != user_id:
-                updated[token] = user
-                continue
-            remaining = user.roles - revoke_set
-            updated[token] = SessionUser(
-                user_id=user.user_id,
-                username=user.username,
-                roles=remaining,
-                active=bool(remaining),
-            )
-        self._sessions = updated
-        self._bump_epoch(user_id)
+        with self._lock:
+            updated: dict[str, SessionUser] = {}
+            for token, user in self._sessions.items():
+                if user.user_id != user_id:
+                    updated[token] = user
+                    continue
+                remaining = user.roles - revoke_set
+                updated[token] = SessionUser(
+                    user_id=user.user_id,
+                    username=user.username,
+                    roles=remaining,
+                    active=bool(remaining),
+                )
+            self._sessions = updated
+            self._bump_epoch(user_id)
 
     def permission_epoch(self, user_id: str) -> int:
         """Return the current permission revision for cache-scoping and invalidation."""
-        return self._user_epochs.get(user_id, 0)
+        with self._lock:
+            return self._user_epochs.get(user_id, 0)
 
     def _bump_epoch(self, user_id: str) -> None:
         self._user_epochs[user_id] = self._user_epochs.get(user_id, 0) + 1

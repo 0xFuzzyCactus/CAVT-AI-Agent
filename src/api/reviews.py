@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import datetime
 import secrets
+import threading
 
 from src.api.access import AuthorizedRepository
 from src.api.auth import SessionUser
@@ -61,6 +62,7 @@ class ReviewService:
     """In-memory simulated human approval processor with minimal audit logging."""
 
     def __init__(self) -> None:
+        self._lock = threading.RLock()
         self._pending_proposals: dict[str, tuple[str, FilingSuggestion]] = {}
         self._decided_action_ids: set[str] = set()
         self._audit_log: list[ReviewAuditRecord] = []
@@ -73,7 +75,8 @@ class ReviewService:
         suggestion: FilingSuggestion,
     ) -> None:
         """Register a pending filing suggestion so ``approve`` can capture it automatically."""
-        self._pending_proposals[action_id] = (document_id, suggestion.model_copy(deep=True))
+        with self._lock:
+            self._pending_proposals[action_id] = (document_id, suggestion.model_copy(deep=True))
 
     def submit_review(
         self,
@@ -95,40 +98,41 @@ class ReviewService:
         if authorized_doc is None:
             raise ReviewTargetUnavailableError("Requested record is unavailable.")
 
-        if request.action_id in self._decided_action_ids:
-            raise DuplicateActionError("Review action has already been recorded.")
+        with self._lock:
+            if request.action_id in self._decided_action_ids:
+                raise DuplicateActionError("Review action has already been recorded.")
 
-        applied_filing: FilingSuggestion | None
-        if request.decision == "reject":
-            applied_filing = None
-        elif request.decision == "override":
-            applied_filing = request.override
-        else:
-            # approve: use explicit override payload if supplied, else registered proposal.
-            pending = self._pending_proposals.get(request.action_id)
-            if request.override is not None:
-                applied_filing = request.override
-            elif pending is not None and pending[0] == request.document_id:
-                applied_filing = pending[1]
-            else:
+            applied_filing: FilingSuggestion | None
+            if request.decision == "reject":
                 applied_filing = None
+            elif request.decision == "override":
+                applied_filing = request.override
+            else:
+                # approve: use explicit override payload if supplied, else registered proposal.
+                pending = self._pending_proposals.get(request.action_id)
+                if request.override is not None:
+                    applied_filing = request.override
+                elif pending is not None and pending[0] == request.document_id:
+                    applied_filing = pending[1]
+                else:
+                    applied_filing = None
 
-        audit_record = ReviewAuditRecord(
-            audit_id=f"AUD-{secrets.token_hex(4).upper()}",
-            action_id=request.action_id,
-            document_id=request.document_id,
-            actor=session.username,
-            decision=request.decision,
-            decided_at=_utc_now_iso(),
-            simulated=True,
-            source_modified=False,
-            applied_filing=applied_filing,
-        )
+            audit_record = ReviewAuditRecord(
+                audit_id=f"AUD-{secrets.token_hex(4).upper()}",
+                action_id=request.action_id,
+                document_id=request.document_id,
+                actor=session.username,
+                decision=request.decision,
+                decided_at=_utc_now_iso(),
+                simulated=True,
+                source_modified=False,
+                applied_filing=applied_filing,
+            )
 
-        self._decided_action_ids.add(request.action_id)
-        self._pending_proposals.pop(request.action_id, None)
-        self._audit_log.append(audit_record)
-        return audit_record.model_copy(deep=True)
+            self._decided_action_ids.add(request.action_id)
+            self._pending_proposals.pop(request.action_id, None)
+            self._audit_log.append(audit_record)
+            return audit_record.model_copy(deep=True)
 
     def list_audit_records(
         self,
@@ -139,8 +143,20 @@ class ReviewService:
         if not _has_reviewer_role(session):
             raise ReviewerForbiddenError("Reviewer role is required to inspect review audit logs.")
 
+        with self._lock:
+            snapshot = tuple(self._audit_log)
+
+        # Deduplicate live permission checks within this single request only
+        # (never cached across requests) while preserving get_authorized_document semantics.
+        checked_doc_ids: dict[str, bool] = {}
         visible: list[ReviewAuditRecord] = []
-        for record in self._audit_log:
-            if repository.get_authorized_document(session, record.document_id) is not None:
+        for record in snapshot:
+            allowed = checked_doc_ids.get(record.document_id)
+            if allowed is None:
+                allowed = (
+                    repository.get_authorized_document(session, record.document_id) is not None
+                )
+                checked_doc_ids[record.document_id] = allowed
+            if allowed:
                 visible.append(record.model_copy(deep=True))
         return visible
