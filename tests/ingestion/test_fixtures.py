@@ -56,7 +56,7 @@ def test_initial_fixtures_cover_task_02_acceptance_criteria() -> None:
 
 
 def test_expected_qa_references_valid_fixture_ids() -> None:
-    records = {r.id: r for r in load_document_fixtures()}
+    records = {r.id: r for r in load_document_fixtures("mvp_corpus.json")}
     qa_cases = load_expected_qa()
     assert len(qa_cases) >= 4
 
