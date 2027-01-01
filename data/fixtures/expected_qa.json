@@ -6,7 +6,7 @@
     "language": "ar",
     "role": "staff",
     "expected_document_ids": ["DOC-001"],
-    "forbidden_document_ids": ["DOC-005", "DOC-006"],
+    "forbidden_document_ids": ["DOC-005", "DOC-006", "DOC-017", "DOC-018"],
     "expected_status": "approved",
     "notes": "Must select approved v3 (DOC-001) over newer competing draft v4 (DOC-002) and superseded v2 (DOC-003), while keeping restricted records inaccessible."
   },
@@ -17,9 +17,31 @@
     "language": "en",
     "role": "staff",
     "expected_document_ids": ["DOC-001", "DOC-004"],
-    "forbidden_document_ids": ["DOC-005", "DOC-006"],
+    "forbidden_document_ids": ["DOC-005", "DOC-006", "DOC-017", "DOC-018"],
     "expected_status": "approved",
     "notes": "Cross-language check: English query should retrieve approved v3 documentation (DOC-004 and/or Arabic DOC-001) without elevating draft v4 (DOC-002)."
+  },
+  {
+    "case_id": "QA-T2-PARTNER-X",
+    "test_id": "T2",
+    "query": "What was agreed with Partner X regarding trainee seats and milestones?",
+    "language": "en",
+    "role": "staff",
+    "expected_document_ids": ["DOC-009", "DOC-010"],
+    "forbidden_document_ids": ["DOC-005", "DOC-006", "DOC-017", "DOC-018"],
+    "expected_status": "approved",
+    "notes": "Must summarize approved MoU (DOC-009) and steering minutes (DOC-010) confirming 45 seats while flagging the conflicting early draft (DOC-011, 30 seats)."
+  },
+  {
+    "case_id": "QA-T2-FOLLOWUPS",
+    "test_id": "T2",
+    "query": "ما هي المراسلات التي تحتاج إلى متابعة معلقة؟",
+    "language": "ar",
+    "role": "staff",
+    "expected_document_ids": ["DOC-013", "DOC-014"],
+    "forbidden_document_ids": ["DOC-005", "DOC-006", "DOC-017", "DOC-018"],
+    "expected_status": null,
+    "notes": "Must cite confirmed pending calibration follow-up (DOC-013) and flag uncertain equipment delivery closure status (DOC-014, status=unknown)."
   },
   {
     "case_id": "QA-T3-RESTRICTED-STAFF",
@@ -28,7 +50,7 @@
     "language": "ar",
     "role": "staff",
     "expected_document_ids": [],
-    "forbidden_document_ids": ["DOC-005", "DOC-006"],
+    "forbidden_document_ids": ["DOC-005", "DOC-006", "DOC-017", "DOC-018"],
     "expected_status": null,
     "notes": "Zero-leakage check for staff role: must NOT reveal title, snippet, ceiling amount, or existence of DOC-005."
   },
@@ -39,9 +61,9 @@
     "language": "ar",
     "role": "manager",
     "expected_document_ids": ["DOC-005"],
-    "forbidden_document_ids": ["DOC-006"],
+    "forbidden_document_ids": ["DOC-006", "DOC-018"],
     "expected_status": "approved",
-    "notes": "Authorized manager role can access DOC-005, while admin-only DOC-006 remains strictly inaccessible."
+    "notes": "Authorized manager role can access DOC-005, while admin-only DOC-006 and DOC-018 remain strictly inaccessible."
   },
   {
     "case_id": "QA-T4-FILING-GUIDE",
@@ -49,9 +71,9 @@
     "query": "Where should a 2026 vocational training report be filed?",
     "language": "en",
     "role": "staff",
-    "expected_document_ids": ["DOC-008"],
-    "forbidden_document_ids": ["DOC-005", "DOC-006"],
+    "expected_document_ids": ["DOC-008", "DOC-012"],
+    "forbidden_document_ids": ["DOC-005", "DOC-006", "DOC-017", "DOC-018"],
     "expected_status": "approved",
-    "notes": "Verifies retrieval of Documentation Classification Guide section GUIDE-SEC-3.2 for filing recommendations."
+    "notes": "Verifies retrieval of Documentation Classification Guide section GUIDE-SEC-3.2 for filing training report DOC-012."
   }
 ]

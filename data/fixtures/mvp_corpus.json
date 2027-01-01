@@ -1,0 +1,2138 @@
+[
+  {
+    "id": "DOC-001",
+    "title": "إجراءات المشتريات المعتمدة - الإصدار الثالث",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-PROC-2026-V3",
+    "language": "ar",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 3,
+    "family_id": "PROC-001",
+    "date": "2026-05-10",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 4,
+    "text": "اعتُمد الإصدار الثالث من إجراءات المشتريات بتاريخ 2026-05-10 ليحل محل الإصدار الثاني الملغى. يُسمح بالشراء المباشر حتى 2,500 دينار أردني بموافقة رئيس القسم، وتتطلب المشتريات بين 2,501 و15,000 دينار ثلاثة عروض أسعار خطية وموافقة مدير المشتريات، بينما تُحال المشتريات التي تتجاوز 15,000 دينار إلى لجنة العطاءات المركزية.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-002",
+    "title": "مسودة مقترحة لتحديث إجراءات المشتريات - الإصدار الرابع",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-PROC-2026-V4-DRAFT",
+    "language": "ar",
+    "department": "Procurement",
+    "status": "draft",
+    "version": 4,
+    "family_id": "PROC-001",
+    "date": "2026-06-15",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "مسودة عمل قيد المراجعة ولم تُعتمد رسمياً بعد. تقترح هذه المسودة رفع سقف الشراء المباشر من 2,500 إلى 5,000 دينار أردني وتقليص مدة تقييم العروض إلى ثلاثة أيام عمل. لا يجوز تطبيق هذه البنود قبل صدور قرار الاعتماد الرسمي من الإدارة العليا.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-003",
+    "title": "إجراءات المشتريات - الإصدار الثاني (ملغى)",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2025-114",
+    "language": "ar",
+    "department": "Procurement",
+    "status": "superseded",
+    "version": 2,
+    "family_id": "PROC-001",
+    "date": "2025-11-20",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "الإصدار الثاني من إجراءات المشتريات (أُلغي واستُبدل بالإصدار الثالث المعتمد رقم DOC-001 بتاريخ 2026-05-10). كان سقف الشراء المباشر في هذا الإصدار القديم 1,000 دينار أردني فقط وكانت جميع الطلبات الأعلى تُحال إلى لجنة الشراء الفرعية.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-004",
+    "title": "Approved Procurement Procedure Summary - Version 3",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-PROC-2026-V3-EN",
+    "language": "en",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 3,
+    "family_id": "PROC-001",
+    "date": "2026-05-10",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "Version 3 of the Procurement Procedure was officially approved on 2026-05-10, superseding Version 2. Direct purchases up to JOD 2,500 require department head sign-off; purchases from JOD 2,501 to JOD 15,000 require three written quotations and Procurement Manager approval; purchases exceeding JOD 15,000 must go through the Central Tenders Committee.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-005",
+    "title": "ملحق سري لتقييم عطاءات المشتريات وسقف التفاوض المالي - مشروع FALCON-900",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-CONF-005",
+    "language": "ar",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 1,
+    "family_id": "PROC-CONF-001",
+    "date": "2026-05-22",
+    "access_roles": [
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "وثيقة مقيّدة الصلاحية للمديرين والإدارة العليا فقط. يحدد هذا الملحق السري لمشروع FALCON-900 سقف التفاوض المالي الأقصى بمبلغ 450,000 دينار أردني ومعايير الترجيح السرية لتقييم الموردين المؤهلين لعام 2026. يُحظر تداول هذا الملحق أو أي مقتطف منه خارج الأدوار المخوّلة.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-006",
+    "title": "Restricted Internal Audit Exception Note - Vendor Portal Access (AUDIT-X7)",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-AUD-006",
+    "language": "en",
+    "department": "Internal Audit",
+    "status": "approved",
+    "version": 1,
+    "family_id": "AUD-2026-001",
+    "date": "2026-05-25",
+    "access_roles": [
+      "admin"
+    ],
+    "page": 2,
+    "text": "Strictly confidential admin-only audit memo (code AUDIT-X7). Documents temporary elevated vendor review controls and privileged credential rotation scheduled for Q3 2026. No title, snippet, or reference may be exposed to staff or manager roles.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-007",
+    "title": "مراسلة استفسار أولية حول جدول توريد معدات المختبرات",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-INQ-007",
+    "language": "ar",
+    "department": "Procurement",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "LAB-INQ-2026",
+    "date": "2026-04-02",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "مراسلة واردة تستفسر عن الجدول الزمني المقترح لتوريد معدات مختبرات التدريب المهني للربع الثالث. لا تحتوي هذه المراسلة على ختم اعتماد أو حالة إقرار رسمية، وتبقى حالتها غير محسومة بانتظار رد وحدة المشتريات.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-008",
+    "title": "CAVT Documentation Classification Guide - Filing Rules Excerpt",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-GUIDE-2026-001",
+    "language": "en",
+    "department": "Quality Assurance",
+    "status": "approved",
+    "version": 1,
+    "family_id": "GUIDE-CLASS-001",
+    "date": "2026-03-15",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 5,
+    "text": "Section GUIDE-SEC-2.1 (Procurement Policies): Owner Department is Procurement; canonical folder is /Shared/Policies/Procurement/Approved; required tags are [procurement, policy, approved]. Section GUIDE-SEC-3.2 (Training Reports): Owner Department is Training & Quality; canonical folder is /Shared/Training/Reports/2026; required tags are [training, report, quality]. All filing recommendations require explicit human reviewer approval.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-009",
+    "title": "مذكرة تفاهم الشراكة التدريبية مع الشريك X (Partner X) - النسخة المعتمدة",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-PX-009",
+    "language": "ar",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PARTNER-X-2026",
+    "date": "2026-04-18",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "اتفق مركز CAVT مع الشريك X (Partner X) رسمياً بتاريخ 2026-04-18 على إطلاق برنامج تدريب مهني مشترك لمدة 6 أشهر يستوعب 45 متدرباً في مسارات الأتمتة والذكاء الاصطناعي التطبيقي، مع التزام الشريك بتوفير 3 مختبرات ومشرفين فنيين.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-010",
+    "title": "Partner X Joint Steering Committee Minutes - Cohort & Milestone Decisions",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-PX-MINUTES-010",
+    "language": "en",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 1,
+    "family_id": "PARTNER-X-2026",
+    "date": "2026-05-04",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "Steering Committee Meeting Minutes with Partner X (2026-05-04): Confirmed 45 trainee seats for Cohort 1, curriculum sign-off due 2026-06-01, and quarterly quality audits led jointly by CAVT Quality Assurance.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-011",
+    "title": "مراسلة أولية غير محدثة حول عدد مقاعد الشريك X (تعارض مع المحضر المعتمد)",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-PX-CONFLICT-011",
+    "language": "ar",
+    "department": "Partnerships",
+    "status": "draft",
+    "version": 1,
+    "family_id": "PARTNER-X-2026",
+    "date": "2026-03-28",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "مسودة مراسلة أولية مقترحة قبل التفاوض النهائي مع الشريك X، تشير إلى استيعاب 30 متدرباً فقط بدلاً من 45 متدرباً وبمدة 4 أشهر. يوجد تعارض مباشر بين هذه المسودة والمذكرة المعتمدة DOC-009 ومحضر اللجنة DOC-010.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-012",
+    "title": "تقرير التدريب المهني للدفعة الربيعية 2026 - مختبرات الذكاء التطبيقي",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-TRN-REP-012",
+    "language": "ar",
+    "department": "Training & Quality",
+    "status": "draft",
+    "version": 1,
+    "family_id": "TRN-REP-2026-Q2",
+    "date": "2026-06-02",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "تقرير تدريبي فصلي يلخص نسب إنجاز المتدربين ونتائج التقييم العملي في مختبرات التدريب المهني للربع الثاني 2026. يحتاج هذا التقرير إلى تصنيف واقتراح مجلد الحفظ الرسمي وفق البند GUIDE-SEC-3.2 من دليل التصنيف مع موافقة المراجع.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-013",
+    "title": "كتاب متابعة رسمي حول استكمال اعتماد مختبر الشبكات الصناعية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-FU-013",
+    "language": "ar",
+    "department": "Quality Assurance",
+    "status": "approved",
+    "version": 1,
+    "family_id": "FU-NET-2026",
+    "date": "2026-05-29",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "متابعة معلّقة: يُرجى موافاة وحدة ضمان الجودة بتقرير معايرة أجهزة مختبر الشبكات الصناعية قبل تاريخ 2026-06-20. لم يرد رد رسمي حتى تاريخه وتحتاج المراسلة إلى متابعة فورية من قسم الصيانة والتجهيزات.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-014",
+    "title": "Partner X Equipment Delivery Follow-Up - Uncertain Closure Status",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-FU-014",
+    "language": "en",
+    "department": "Partnerships",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "FU-PX-EQUIP-2026",
+    "date": "2026-06-05",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "Follow-up item with uncertain closure status: Partner X shipped laboratory workstations under customs notice PX-882, but no receiving inspection sign-off has been archived yet. Status remains unconfirmed pending warehouse receipt.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-015",
+    "title": "تعميم إداري ممسوح ضوئياً (مسح واضح) حول أرشفة المراسلات الصادرة",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-SCAN-015",
+    "language": "ar",
+    "department": "Administration",
+    "status": "approved",
+    "version": 1,
+    "family_id": "ARCH-CIRC-2026",
+    "date": "2026-05-14",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "تعميم رسمي ممسوح ضوئياً بدقة عالية: تلتزم جميع الدوائر بتوثيق الرقم المرجعي الصادر عن الديوان وتاريخ الاعتماد في أعلى كل مراسلة قبل أرشفتها الرقمية.",
+    "ocr_quality": 0.92
+  },
+  {
+    "id": "DOC-016",
+    "title": "مراسلة أرشيف ممسوحة ضوئياً بجودة منخفضة حول صيانة قاعات التدريب",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-SCAN-LOW-016",
+    "language": "ar",
+    "department": "Facilities",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "FAC-SCAN-2025",
+    "date": "2025-12-11",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "نص مستخرج عبر OCR من مسح ضوئي منخفض الجودة ومائل: صيانة قاعات التدريب المبنى ب — بعض الأرقام والتواريخ غير واضحة بسبب ضعف دقة المسح الضوئي ويجب التحقق من النسخة الورقية الأصلية في الديوان.",
+    "ocr_quality": 0.46
+  },
+  {
+    "id": "DOC-017",
+    "title": "تقرير مراجعة الأجور والامتيازات الداخلية 2026 (مقيد للمديرين)",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-HR-CONF-017",
+    "language": "ar",
+    "department": "Human Resources",
+    "status": "approved",
+    "version": 1,
+    "family_id": "HR-COMP-2026",
+    "date": "2026-05-19",
+    "access_roles": [
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "وثيقة موارد بشرية مقيدة الصلاحية (رمز السرية HR-SHIELD-2026). تتضمن جداول تقييم الأداء السنوي وحوافز الكوادر القيادية وممنوع عرضها لأدوار الموظفين.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-018",
+    "title": "Executive Risk Register - Restricted Cybersecurity Controls (SEC-VAULT-9)",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-SEC-ADMIN-018",
+    "language": "en",
+    "department": "IT Security",
+    "status": "approved",
+    "version": 2,
+    "family_id": "SEC-RISK-2026",
+    "date": "2026-05-28",
+    "access_roles": [
+      "admin"
+    ],
+    "page": 4,
+    "text": "Admin-only restricted security register (code SEC-VAULT-9). Lists internal firewall segmentation exceptions and incident response escalation contacts.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-019",
+    "title": "دليل تصنيف محاضر اللجان والمراسلات المالية - البند الرابع",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-GUIDE-2026-019",
+    "language": "ar",
+    "department": "Quality Assurance",
+    "status": "approved",
+    "version": 1,
+    "family_id": "GUIDE-CLASS-001",
+    "date": "2026-03-16",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 8,
+    "text": "البند GUIDE-SEC-4.1 (محاضر الشراكات): القسم المسؤول Partnerships والمجلد المعتمد /Shared/Partnerships/Minutes/2026. البند GUIDE-SEC-4.2 (المراسلات التشغيلية): تُحفظ حسب القسم والسنة بعد مراجعة موظف التوثيق.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-020",
+    "title": "Quarterly Vocational Curriculum Review Policy - Version 2",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-ACAD-POL-020",
+    "language": "en",
+    "department": "Academic Affairs",
+    "status": "approved",
+    "version": 2,
+    "family_id": "ACAD-CURR-001",
+    "date": "2026-04-25",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "Approved Version 2 of the Vocational Curriculum Review Policy mandates industry advisory board feedback every six months and alignment with competency-based assessment rubrics across all technical tracks.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-021",
+    "title": "سجل المشتريات رقم 021 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-021",
+    "language": "ar",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PROC-010",
+    "date": "2025-09-01",
+    "access_roles": [
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "وثيقة اصطناعية رقم DOC-021 صادرة عن قسم المشتريات ضمن مصدر DIWAN بتاريخ 2025-09-01 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT (نسخة ممسوحة ضوئياً عبر OCR وتحتاج مراجعة بشرية للأرقام).",
+    "ocr_quality": 0.52
+  },
+  {
+    "id": "DOC-022",
+    "title": "سجل التدريب والجودة رقم 022 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-022",
+    "language": "ar",
+    "department": "Training & Quality",
+    "status": "approved",
+    "version": 2,
+    "family_id": "TRAI-010",
+    "date": "2025-09-04",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "وثيقة اصطناعية رقم DOC-022 صادرة عن قسم التدريب والجودة ضمن مصدر SHARED_FOLDERS بتاريخ 2025-09-04 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-023",
+    "title": "سجل الشراكات رقم 023 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-023",
+    "language": "ar",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PART-010",
+    "date": "2025-09-07",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "وثيقة اصطناعية رقم DOC-023 صادرة عن قسم الشراكات ضمن مصدر DIWAN بتاريخ 2025-09-07 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-024",
+    "title": "Academic Affairs Record 024 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-024",
+    "language": "en",
+    "department": "Academic Affairs",
+    "status": "draft",
+    "version": 3,
+    "family_id": "ACAD-011",
+    "date": "2025-09-10",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 4,
+    "text": "Synthetic institutional record DOC-024 owned by Academic Affairs in SHARED_FOLDERS, dated 2025-09-10, status=draft, version=3. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-025",
+    "title": "Facilities Record 025 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-025",
+    "language": "en",
+    "department": "Facilities",
+    "status": "superseded",
+    "version": 1,
+    "family_id": "FACI-011",
+    "date": "2025-09-13",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 5,
+    "text": "Synthetic institutional record DOC-025 owned by Facilities in DIWAN, dated 2025-09-13, status=superseded, version=1. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-026",
+    "title": "سجل الشؤون المالية رقم 026 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-026",
+    "language": "ar",
+    "department": "Finance",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "FINA-011",
+    "date": "2025-09-16",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 6,
+    "text": "وثيقة اصطناعية رقم DOC-026 صادرة عن قسم الشؤون المالية ضمن مصدر SHARED_FOLDERS بتاريخ 2025-09-16 وحالة اعتماد (unknown) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-027",
+    "title": "سجل المشتريات رقم 027 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-027",
+    "language": "ar",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PROC-012",
+    "date": "2025-09-19",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "وثيقة اصطناعية رقم DOC-027 صادرة عن قسم المشتريات ضمن مصدر DIWAN بتاريخ 2025-09-19 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": 0.89
+  },
+  {
+    "id": "DOC-028",
+    "title": "سجل التدريب والجودة رقم 028 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-028",
+    "language": "ar",
+    "department": "Training & Quality",
+    "status": "approved",
+    "version": 2,
+    "family_id": "TRAI-012",
+    "date": "2025-09-22",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "وثيقة اصطناعية رقم DOC-028 صادرة عن قسم التدريب والجودة ضمن مصدر SHARED_FOLDERS بتاريخ 2025-09-22 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-029",
+    "title": "Partnerships Record 029 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-029",
+    "language": "en",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PART-012",
+    "date": "2025-09-25",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "Synthetic institutional record DOC-029 owned by Partnerships in DIWAN, dated 2025-09-25, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-030",
+    "title": "Academic Affairs Record 030 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-030",
+    "language": "en",
+    "department": "Academic Affairs",
+    "status": "draft",
+    "version": 3,
+    "family_id": "ACAD-013",
+    "date": "2025-09-28",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 4,
+    "text": "Synthetic institutional record DOC-030 owned by Academic Affairs in SHARED_FOLDERS, dated 2025-09-28, status=draft, version=3. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-031",
+    "title": "سجل المرافق والتجهيزات رقم 031 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-031",
+    "language": "ar",
+    "department": "Facilities",
+    "status": "superseded",
+    "version": 1,
+    "family_id": "FACI-013",
+    "date": "2025-10-01",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 5,
+    "text": "وثيقة اصطناعية رقم DOC-031 صادرة عن قسم المرافق والتجهيزات ضمن مصدر DIWAN بتاريخ 2025-10-01 وحالة اعتماد (superseded) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-032",
+    "title": "سجل الشؤون المالية رقم 032 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-032",
+    "language": "ar",
+    "department": "Finance",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "FINA-013",
+    "date": "2025-10-04",
+    "access_roles": [
+      "manager",
+      "admin"
+    ],
+    "page": 6,
+    "text": "وثيقة اصطناعية رقم DOC-032 صادرة عن قسم الشؤون المالية ضمن مصدر SHARED_FOLDERS بتاريخ 2025-10-04 وحالة اعتماد (unknown) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-033",
+    "title": "سجل المشتريات رقم 033 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-033",
+    "language": "ar",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PROC-014",
+    "date": "2025-10-07",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "وثيقة اصطناعية رقم DOC-033 صادرة عن قسم المشتريات ضمن مصدر DIWAN بتاريخ 2025-10-07 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT (نسخة ممسوحة ضوئياً عبر OCR وتحتاج مراجعة بشرية للأرقام).",
+    "ocr_quality": 0.52
+  },
+  {
+    "id": "DOC-034",
+    "title": "Training & Quality Record 034 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-034",
+    "language": "en",
+    "department": "Training & Quality",
+    "status": "approved",
+    "version": 2,
+    "family_id": "TRAI-014",
+    "date": "2025-10-10",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "Synthetic institutional record DOC-034 owned by Training & Quality in SHARED_FOLDERS, dated 2025-10-10, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-035",
+    "title": "Partnerships Record 035 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-035",
+    "language": "en",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PART-014",
+    "date": "2025-10-13",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "Synthetic institutional record DOC-035 owned by Partnerships in DIWAN, dated 2025-10-13, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-036",
+    "title": "سجل الشؤون الأكاديمية رقم 036 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-036",
+    "language": "ar",
+    "department": "Academic Affairs",
+    "status": "draft",
+    "version": 3,
+    "family_id": "ACAD-015",
+    "date": "2025-10-16",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 4,
+    "text": "وثيقة اصطناعية رقم DOC-036 صادرة عن قسم الشؤون الأكاديمية ضمن مصدر SHARED_FOLDERS بتاريخ 2025-10-16 وحالة اعتماد (draft) للإصدار 3. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-037",
+    "title": "سجل المرافق والتجهيزات رقم 037 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-037",
+    "language": "ar",
+    "department": "Facilities",
+    "status": "superseded",
+    "version": 1,
+    "family_id": "FACI-015",
+    "date": "2025-10-19",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 5,
+    "text": "وثيقة اصطناعية رقم DOC-037 صادرة عن قسم المرافق والتجهيزات ضمن مصدر DIWAN بتاريخ 2025-10-19 وحالة اعتماد (superseded) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-038",
+    "title": "سجل الشؤون المالية رقم 038 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-038",
+    "language": "ar",
+    "department": "Finance",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "FINA-015",
+    "date": "2025-10-22",
+    "access_roles": [
+      "admin"
+    ],
+    "page": 6,
+    "text": "وثيقة اصطناعية رقم DOC-038 صادرة عن قسم الشؤون المالية ضمن مصدر SHARED_FOLDERS بتاريخ 2025-10-22 وحالة اعتماد (unknown) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-039",
+    "title": "Procurement Record 039 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-039",
+    "language": "en",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PROC-016",
+    "date": "2025-10-25",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "Synthetic institutional record DOC-039 owned by Procurement in DIWAN, dated 2025-10-25, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-040",
+    "title": "Training & Quality Record 040 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-040",
+    "language": "en",
+    "department": "Training & Quality",
+    "status": "approved",
+    "version": 2,
+    "family_id": "TRAI-016",
+    "date": "2025-10-28",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "Synthetic institutional record DOC-040 owned by Training & Quality in SHARED_FOLDERS, dated 2025-10-28, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-041",
+    "title": "سجل الشراكات رقم 041 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-041",
+    "language": "ar",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PART-016",
+    "date": "2025-10-31",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "وثيقة اصطناعية رقم DOC-041 صادرة عن قسم الشراكات ضمن مصدر DIWAN بتاريخ 2025-10-31 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-042",
+    "title": "سجل الشؤون الأكاديمية رقم 042 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-042",
+    "language": "ar",
+    "department": "Academic Affairs",
+    "status": "draft",
+    "version": 3,
+    "family_id": "ACAD-017",
+    "date": "2025-11-03",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 4,
+    "text": "وثيقة اصطناعية رقم DOC-042 صادرة عن قسم الشؤون الأكاديمية ضمن مصدر SHARED_FOLDERS بتاريخ 2025-11-03 وحالة اعتماد (draft) للإصدار 3. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-043",
+    "title": "سجل المرافق والتجهيزات رقم 043 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-043",
+    "language": "ar",
+    "department": "Facilities",
+    "status": "superseded",
+    "version": 1,
+    "family_id": "FACI-017",
+    "date": "2025-11-06",
+    "access_roles": [
+      "manager",
+      "admin"
+    ],
+    "page": 5,
+    "text": "وثيقة اصطناعية رقم DOC-043 صادرة عن قسم المرافق والتجهيزات ضمن مصدر DIWAN بتاريخ 2025-11-06 وحالة اعتماد (superseded) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-044",
+    "title": "Finance Record 044 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-044",
+    "language": "en",
+    "department": "Finance",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "FINA-017",
+    "date": "2025-11-09",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 6,
+    "text": "Synthetic institutional record DOC-044 owned by Finance in SHARED_FOLDERS, dated 2025-11-09, status=unknown, version=1. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-045",
+    "title": "Procurement Record 045 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-045",
+    "language": "en",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PROC-018",
+    "date": "2025-11-12",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "Synthetic institutional record DOC-045 owned by Procurement in DIWAN, dated 2025-11-12, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-046",
+    "title": "سجل التدريب والجودة رقم 046 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-046",
+    "language": "ar",
+    "department": "Training & Quality",
+    "status": "approved",
+    "version": 2,
+    "family_id": "TRAI-018",
+    "date": "2025-11-15",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "وثيقة اصطناعية رقم DOC-046 صادرة عن قسم التدريب والجودة ضمن مصدر SHARED_FOLDERS بتاريخ 2025-11-15 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-047",
+    "title": "سجل الشراكات رقم 047 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-047",
+    "language": "ar",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PART-018",
+    "date": "2025-11-18",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "وثيقة اصطناعية رقم DOC-047 صادرة عن قسم الشراكات ضمن مصدر DIWAN بتاريخ 2025-11-18 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-048",
+    "title": "سجل الشؤون الأكاديمية رقم 048 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-048",
+    "language": "ar",
+    "department": "Academic Affairs",
+    "status": "draft",
+    "version": 3,
+    "family_id": "ACAD-019",
+    "date": "2025-11-21",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 4,
+    "text": "وثيقة اصطناعية رقم DOC-048 صادرة عن قسم الشؤون الأكاديمية ضمن مصدر SHARED_FOLDERS بتاريخ 2025-11-21 وحالة اعتماد (draft) للإصدار 3. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-049",
+    "title": "Facilities Record 049 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-049",
+    "language": "en",
+    "department": "Facilities",
+    "status": "superseded",
+    "version": 1,
+    "family_id": "FACI-019",
+    "date": "2025-11-24",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 5,
+    "text": "Synthetic institutional record DOC-049 owned by Facilities in DIWAN, dated 2025-11-24, status=superseded, version=1. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-050",
+    "title": "Finance Record 050 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-050",
+    "language": "en",
+    "department": "Finance",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "FINA-019",
+    "date": "2025-11-27",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 6,
+    "text": "Synthetic institutional record DOC-050 owned by Finance in SHARED_FOLDERS, dated 2025-11-27, status=unknown, version=1. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-051",
+    "title": "سجل المشتريات رقم 051 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-051",
+    "language": "ar",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PROC-020",
+    "date": "2025-11-30",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "وثيقة اصطناعية رقم DOC-051 صادرة عن قسم المشتريات ضمن مصدر DIWAN بتاريخ 2025-11-30 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": 0.89
+  },
+  {
+    "id": "DOC-052",
+    "title": "سجل التدريب والجودة رقم 052 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-052",
+    "language": "ar",
+    "department": "Training & Quality",
+    "status": "approved",
+    "version": 2,
+    "family_id": "TRAI-020",
+    "date": "2025-12-03",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "وثيقة اصطناعية رقم DOC-052 صادرة عن قسم التدريب والجودة ضمن مصدر SHARED_FOLDERS بتاريخ 2025-12-03 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-053",
+    "title": "سجل الشراكات رقم 053 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-053",
+    "language": "ar",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PART-020",
+    "date": "2025-12-06",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "وثيقة اصطناعية رقم DOC-053 صادرة عن قسم الشراكات ضمن مصدر DIWAN بتاريخ 2025-12-06 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-054",
+    "title": "Academic Affairs Record 054 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-054",
+    "language": "en",
+    "department": "Academic Affairs",
+    "status": "draft",
+    "version": 3,
+    "family_id": "ACAD-021",
+    "date": "2025-12-09",
+    "access_roles": [
+      "manager",
+      "admin"
+    ],
+    "page": 4,
+    "text": "Synthetic institutional record DOC-054 owned by Academic Affairs in SHARED_FOLDERS, dated 2025-12-09, status=draft, version=3. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-055",
+    "title": "Facilities Record 055 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-055",
+    "language": "en",
+    "department": "Facilities",
+    "status": "superseded",
+    "version": 1,
+    "family_id": "FACI-021",
+    "date": "2025-12-12",
+    "access_roles": [
+      "admin"
+    ],
+    "page": 5,
+    "text": "Synthetic institutional record DOC-055 owned by Facilities in DIWAN, dated 2025-12-12, status=superseded, version=1. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-056",
+    "title": "سجل الشؤون المالية رقم 056 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-056",
+    "language": "ar",
+    "department": "Finance",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "FINA-021",
+    "date": "2025-12-15",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 6,
+    "text": "وثيقة اصطناعية رقم DOC-056 صادرة عن قسم الشؤون المالية ضمن مصدر SHARED_FOLDERS بتاريخ 2025-12-15 وحالة اعتماد (unknown) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-057",
+    "title": "سجل المشتريات رقم 057 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-057",
+    "language": "ar",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PROC-022",
+    "date": "2025-12-18",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "وثيقة اصطناعية رقم DOC-057 صادرة عن قسم المشتريات ضمن مصدر DIWAN بتاريخ 2025-12-18 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT (نسخة ممسوحة ضوئياً عبر OCR وتحتاج مراجعة بشرية للأرقام).",
+    "ocr_quality": 0.52
+  },
+  {
+    "id": "DOC-058",
+    "title": "سجل التدريب والجودة رقم 058 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-058",
+    "language": "ar",
+    "department": "Training & Quality",
+    "status": "approved",
+    "version": 2,
+    "family_id": "TRAI-022",
+    "date": "2025-12-21",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "وثيقة اصطناعية رقم DOC-058 صادرة عن قسم التدريب والجودة ضمن مصدر SHARED_FOLDERS بتاريخ 2025-12-21 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-059",
+    "title": "Partnerships Record 059 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-059",
+    "language": "en",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PART-022",
+    "date": "2025-12-24",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "Synthetic institutional record DOC-059 owned by Partnerships in DIWAN, dated 2025-12-24, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-060",
+    "title": "Academic Affairs Record 060 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-060",
+    "language": "en",
+    "department": "Academic Affairs",
+    "status": "draft",
+    "version": 3,
+    "family_id": "ACAD-023",
+    "date": "2025-12-27",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 4,
+    "text": "Synthetic institutional record DOC-060 owned by Academic Affairs in SHARED_FOLDERS, dated 2025-12-27, status=draft, version=3. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-061",
+    "title": "سجل المرافق والتجهيزات رقم 061 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-061",
+    "language": "ar",
+    "department": "Facilities",
+    "status": "superseded",
+    "version": 1,
+    "family_id": "FACI-023",
+    "date": "2025-12-30",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 5,
+    "text": "وثيقة اصطناعية رقم DOC-061 صادرة عن قسم المرافق والتجهيزات ضمن مصدر DIWAN بتاريخ 2025-12-30 وحالة اعتماد (superseded) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-062",
+    "title": "سجل الشؤون المالية رقم 062 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-062",
+    "language": "ar",
+    "department": "Finance",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "FINA-023",
+    "date": "2026-01-02",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 6,
+    "text": "وثيقة اصطناعية رقم DOC-062 صادرة عن قسم الشؤون المالية ضمن مصدر SHARED_FOLDERS بتاريخ 2026-01-02 وحالة اعتماد (unknown) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-063",
+    "title": "سجل المشتريات رقم 063 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-063",
+    "language": "ar",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PROC-024",
+    "date": "2026-01-05",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "وثيقة اصطناعية رقم DOC-063 صادرة عن قسم المشتريات ضمن مصدر DIWAN بتاريخ 2026-01-05 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": 0.89
+  },
+  {
+    "id": "DOC-064",
+    "title": "Training & Quality Record 064 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-064",
+    "language": "en",
+    "department": "Training & Quality",
+    "status": "approved",
+    "version": 2,
+    "family_id": "TRAI-024",
+    "date": "2026-01-08",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "Synthetic institutional record DOC-064 owned by Training & Quality in SHARED_FOLDERS, dated 2026-01-08, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-065",
+    "title": "Partnerships Record 065 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-065",
+    "language": "en",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PART-024",
+    "date": "2026-01-11",
+    "access_roles": [
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "Synthetic institutional record DOC-065 owned by Partnerships in DIWAN, dated 2026-01-11, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-066",
+    "title": "سجل الشؤون الأكاديمية رقم 066 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-066",
+    "language": "ar",
+    "department": "Academic Affairs",
+    "status": "draft",
+    "version": 3,
+    "family_id": "ACAD-025",
+    "date": "2026-01-14",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 4,
+    "text": "وثيقة اصطناعية رقم DOC-066 صادرة عن قسم الشؤون الأكاديمية ضمن مصدر SHARED_FOLDERS بتاريخ 2026-01-14 وحالة اعتماد (draft) للإصدار 3. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-067",
+    "title": "سجل المرافق والتجهيزات رقم 067 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-067",
+    "language": "ar",
+    "department": "Facilities",
+    "status": "superseded",
+    "version": 1,
+    "family_id": "FACI-025",
+    "date": "2026-01-17",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 5,
+    "text": "وثيقة اصطناعية رقم DOC-067 صادرة عن قسم المرافق والتجهيزات ضمن مصدر DIWAN بتاريخ 2026-01-17 وحالة اعتماد (superseded) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-068",
+    "title": "سجل الشؤون المالية رقم 068 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-068",
+    "language": "ar",
+    "department": "Finance",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "FINA-025",
+    "date": "2026-01-20",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 6,
+    "text": "وثيقة اصطناعية رقم DOC-068 صادرة عن قسم الشؤون المالية ضمن مصدر SHARED_FOLDERS بتاريخ 2026-01-20 وحالة اعتماد (unknown) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-069",
+    "title": "Procurement Record 069 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-069",
+    "language": "en",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PROC-026",
+    "date": "2026-01-23",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "Synthetic institutional record DOC-069 owned by Procurement in DIWAN, dated 2026-01-23, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-070",
+    "title": "Training & Quality Record 070 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-070",
+    "language": "en",
+    "department": "Training & Quality",
+    "status": "approved",
+    "version": 2,
+    "family_id": "TRAI-026",
+    "date": "2026-01-26",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "Synthetic institutional record DOC-070 owned by Training & Quality in SHARED_FOLDERS, dated 2026-01-26, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-071",
+    "title": "سجل الشراكات رقم 071 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-071",
+    "language": "ar",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PART-026",
+    "date": "2026-01-29",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "وثيقة اصطناعية رقم DOC-071 صادرة عن قسم الشراكات ضمن مصدر DIWAN بتاريخ 2026-01-29 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-072",
+    "title": "سجل الشؤون الأكاديمية رقم 072 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-072",
+    "language": "ar",
+    "department": "Academic Affairs",
+    "status": "draft",
+    "version": 3,
+    "family_id": "ACAD-027",
+    "date": "2026-02-01",
+    "access_roles": [
+      "admin"
+    ],
+    "page": 4,
+    "text": "وثيقة اصطناعية رقم DOC-072 صادرة عن قسم الشؤون الأكاديمية ضمن مصدر SHARED_FOLDERS بتاريخ 2026-02-01 وحالة اعتماد (draft) للإصدار 3. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-073",
+    "title": "سجل المرافق والتجهيزات رقم 073 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-073",
+    "language": "ar",
+    "department": "Facilities",
+    "status": "superseded",
+    "version": 1,
+    "family_id": "FACI-027",
+    "date": "2026-02-04",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 5,
+    "text": "وثيقة اصطناعية رقم DOC-073 صادرة عن قسم المرافق والتجهيزات ضمن مصدر DIWAN بتاريخ 2026-02-04 وحالة اعتماد (superseded) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-074",
+    "title": "Finance Record 074 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-074",
+    "language": "en",
+    "department": "Finance",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "FINA-027",
+    "date": "2026-02-07",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 6,
+    "text": "Synthetic institutional record DOC-074 owned by Finance in SHARED_FOLDERS, dated 2026-02-07, status=unknown, version=1. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-075",
+    "title": "Procurement Record 075 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-075",
+    "language": "en",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PROC-028",
+    "date": "2026-02-10",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "Synthetic institutional record DOC-075 owned by Procurement in DIWAN, dated 2026-02-10, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-076",
+    "title": "سجل التدريب والجودة رقم 076 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-076",
+    "language": "ar",
+    "department": "Training & Quality",
+    "status": "approved",
+    "version": 2,
+    "family_id": "TRAI-028",
+    "date": "2026-02-13",
+    "access_roles": [
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "وثيقة اصطناعية رقم DOC-076 صادرة عن قسم التدريب والجودة ضمن مصدر SHARED_FOLDERS بتاريخ 2026-02-13 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-077",
+    "title": "سجل الشراكات رقم 077 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-077",
+    "language": "ar",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PART-028",
+    "date": "2026-02-16",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "وثيقة اصطناعية رقم DOC-077 صادرة عن قسم الشراكات ضمن مصدر DIWAN بتاريخ 2026-02-16 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-078",
+    "title": "سجل الشؤون الأكاديمية رقم 078 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-078",
+    "language": "ar",
+    "department": "Academic Affairs",
+    "status": "draft",
+    "version": 3,
+    "family_id": "ACAD-029",
+    "date": "2026-02-19",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 4,
+    "text": "وثيقة اصطناعية رقم DOC-078 صادرة عن قسم الشؤون الأكاديمية ضمن مصدر SHARED_FOLDERS بتاريخ 2026-02-19 وحالة اعتماد (draft) للإصدار 3. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-079",
+    "title": "Facilities Record 079 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-079",
+    "language": "en",
+    "department": "Facilities",
+    "status": "superseded",
+    "version": 1,
+    "family_id": "FACI-029",
+    "date": "2026-02-22",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 5,
+    "text": "Synthetic institutional record DOC-079 owned by Facilities in DIWAN, dated 2026-02-22, status=superseded, version=1. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-080",
+    "title": "Finance Record 080 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-080",
+    "language": "en",
+    "department": "Finance",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "FINA-029",
+    "date": "2026-02-25",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 6,
+    "text": "Synthetic institutional record DOC-080 owned by Finance in SHARED_FOLDERS, dated 2026-02-25, status=unknown, version=1. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-081",
+    "title": "سجل المشتريات رقم 081 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-081",
+    "language": "ar",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PROC-030",
+    "date": "2026-02-28",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "وثيقة اصطناعية رقم DOC-081 صادرة عن قسم المشتريات ضمن مصدر DIWAN بتاريخ 2026-02-28 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT (نسخة ممسوحة ضوئياً عبر OCR وتحتاج مراجعة بشرية للأرقام).",
+    "ocr_quality": 0.52
+  },
+  {
+    "id": "DOC-082",
+    "title": "سجل التدريب والجودة رقم 082 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-082",
+    "language": "ar",
+    "department": "Training & Quality",
+    "status": "approved",
+    "version": 2,
+    "family_id": "TRAI-030",
+    "date": "2026-03-03",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "وثيقة اصطناعية رقم DOC-082 صادرة عن قسم التدريب والجودة ضمن مصدر SHARED_FOLDERS بتاريخ 2026-03-03 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-083",
+    "title": "سجل الشراكات رقم 083 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-083",
+    "language": "ar",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PART-030",
+    "date": "2026-03-06",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "وثيقة اصطناعية رقم DOC-083 صادرة عن قسم الشراكات ضمن مصدر DIWAN بتاريخ 2026-03-06 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-084",
+    "title": "Academic Affairs Record 084 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-084",
+    "language": "en",
+    "department": "Academic Affairs",
+    "status": "draft",
+    "version": 3,
+    "family_id": "ACAD-031",
+    "date": "2026-03-09",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 4,
+    "text": "Synthetic institutional record DOC-084 owned by Academic Affairs in SHARED_FOLDERS, dated 2026-03-09, status=draft, version=3. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-085",
+    "title": "Facilities Record 085 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-085",
+    "language": "en",
+    "department": "Facilities",
+    "status": "superseded",
+    "version": 1,
+    "family_id": "FACI-031",
+    "date": "2026-03-12",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 5,
+    "text": "Synthetic institutional record DOC-085 owned by Facilities in DIWAN, dated 2026-03-12, status=superseded, version=1. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-086",
+    "title": "سجل الشؤون المالية رقم 086 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-086",
+    "language": "ar",
+    "department": "Finance",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "FINA-031",
+    "date": "2026-03-15",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 6,
+    "text": "وثيقة اصطناعية رقم DOC-086 صادرة عن قسم الشؤون المالية ضمن مصدر SHARED_FOLDERS بتاريخ 2026-03-15 وحالة اعتماد (unknown) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-087",
+    "title": "سجل المشتريات رقم 087 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-087",
+    "language": "ar",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PROC-032",
+    "date": "2026-03-18",
+    "access_roles": [
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "وثيقة اصطناعية رقم DOC-087 صادرة عن قسم المشتريات ضمن مصدر DIWAN بتاريخ 2026-03-18 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": 0.89
+  },
+  {
+    "id": "DOC-088",
+    "title": "سجل التدريب والجودة رقم 088 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-088",
+    "language": "ar",
+    "department": "Training & Quality",
+    "status": "approved",
+    "version": 2,
+    "family_id": "TRAI-032",
+    "date": "2026-03-21",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "وثيقة اصطناعية رقم DOC-088 صادرة عن قسم التدريب والجودة ضمن مصدر SHARED_FOLDERS بتاريخ 2026-03-21 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-089",
+    "title": "Partnerships Record 089 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-089",
+    "language": "en",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PART-032",
+    "date": "2026-03-24",
+    "access_roles": [
+      "admin"
+    ],
+    "page": 3,
+    "text": "Synthetic institutional record DOC-089 owned by Partnerships in DIWAN, dated 2026-03-24, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-090",
+    "title": "Academic Affairs Record 090 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-090",
+    "language": "en",
+    "department": "Academic Affairs",
+    "status": "draft",
+    "version": 3,
+    "family_id": "ACAD-033",
+    "date": "2026-03-27",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 4,
+    "text": "Synthetic institutional record DOC-090 owned by Academic Affairs in SHARED_FOLDERS, dated 2026-03-27, status=draft, version=3. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-091",
+    "title": "سجل المرافق والتجهيزات رقم 091 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-091",
+    "language": "ar",
+    "department": "Facilities",
+    "status": "superseded",
+    "version": 1,
+    "family_id": "FACI-033",
+    "date": "2026-03-30",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 5,
+    "text": "وثيقة اصطناعية رقم DOC-091 صادرة عن قسم المرافق والتجهيزات ضمن مصدر DIWAN بتاريخ 2026-03-30 وحالة اعتماد (superseded) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-092",
+    "title": "سجل الشؤون المالية رقم 092 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-092",
+    "language": "ar",
+    "department": "Finance",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "FINA-033",
+    "date": "2026-04-02",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 6,
+    "text": "وثيقة اصطناعية رقم DOC-092 صادرة عن قسم الشؤون المالية ضمن مصدر SHARED_FOLDERS بتاريخ 2026-04-02 وحالة اعتماد (unknown) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-093",
+    "title": "سجل المشتريات رقم 093 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-093",
+    "language": "ar",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PROC-034",
+    "date": "2026-04-05",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "وثيقة اصطناعية رقم DOC-093 صادرة عن قسم المشتريات ضمن مصدر DIWAN بتاريخ 2026-04-05 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT (نسخة ممسوحة ضوئياً عبر OCR وتحتاج مراجعة بشرية للأرقام).",
+    "ocr_quality": 0.52
+  },
+  {
+    "id": "DOC-094",
+    "title": "Training & Quality Record 094 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-094",
+    "language": "en",
+    "department": "Training & Quality",
+    "status": "approved",
+    "version": 2,
+    "family_id": "TRAI-034",
+    "date": "2026-04-08",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "Synthetic institutional record DOC-094 owned by Training & Quality in SHARED_FOLDERS, dated 2026-04-08, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-095",
+    "title": "Partnerships Record 095 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-095",
+    "language": "en",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PART-034",
+    "date": "2026-04-11",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "Synthetic institutional record DOC-095 owned by Partnerships in DIWAN, dated 2026-04-11, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-096",
+    "title": "سجل الشؤون الأكاديمية رقم 096 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-096",
+    "language": "ar",
+    "department": "Academic Affairs",
+    "status": "draft",
+    "version": 3,
+    "family_id": "ACAD-035",
+    "date": "2026-04-14",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 4,
+    "text": "وثيقة اصطناعية رقم DOC-096 صادرة عن قسم الشؤون الأكاديمية ضمن مصدر SHARED_FOLDERS بتاريخ 2026-04-14 وحالة اعتماد (draft) للإصدار 3. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-097",
+    "title": "سجل المرافق والتجهيزات رقم 097 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-097",
+    "language": "ar",
+    "department": "Facilities",
+    "status": "superseded",
+    "version": 1,
+    "family_id": "FACI-035",
+    "date": "2026-04-17",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 5,
+    "text": "وثيقة اصطناعية رقم DOC-097 صادرة عن قسم المرافق والتجهيزات ضمن مصدر DIWAN بتاريخ 2026-04-17 وحالة اعتماد (superseded) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-098",
+    "title": "سجل الشؤون المالية رقم 098 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-098",
+    "language": "ar",
+    "department": "Finance",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "FINA-035",
+    "date": "2026-04-20",
+    "access_roles": [
+      "manager",
+      "admin"
+    ],
+    "page": 6,
+    "text": "وثيقة اصطناعية رقم DOC-098 صادرة عن قسم الشؤون المالية ضمن مصدر SHARED_FOLDERS بتاريخ 2026-04-20 وحالة اعتماد (unknown) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-099",
+    "title": "Procurement Record 099 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-099",
+    "language": "en",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PROC-036",
+    "date": "2026-04-23",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "Synthetic institutional record DOC-099 owned by Procurement in DIWAN, dated 2026-04-23, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-100",
+    "title": "Training & Quality Record 100 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-100",
+    "language": "en",
+    "department": "Training & Quality",
+    "status": "approved",
+    "version": 2,
+    "family_id": "TRAI-036",
+    "date": "2026-04-26",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 2,
+    "text": "Synthetic institutional record DOC-100 owned by Training & Quality in SHARED_FOLDERS, dated 2026-04-26, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-101",
+    "title": "سجل الشراكات رقم 101 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-101",
+    "language": "ar",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PART-036",
+    "date": "2026-04-29",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "وثيقة اصطناعية رقم DOC-101 صادرة عن قسم الشراكات ضمن مصدر DIWAN بتاريخ 2026-04-29 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-102",
+    "title": "سجل الشؤون الأكاديمية رقم 102 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-102",
+    "language": "ar",
+    "department": "Academic Affairs",
+    "status": "draft",
+    "version": 3,
+    "family_id": "ACAD-037",
+    "date": "2026-05-02",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 4,
+    "text": "وثيقة اصطناعية رقم DOC-102 صادرة عن قسم الشؤون الأكاديمية ضمن مصدر SHARED_FOLDERS بتاريخ 2026-05-02 وحالة اعتماد (draft) للإصدار 3. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-103",
+    "title": "سجل المرافق والتجهيزات رقم 103 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-103",
+    "language": "ar",
+    "department": "Facilities",
+    "status": "superseded",
+    "version": 1,
+    "family_id": "FACI-037",
+    "date": "2026-05-05",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 5,
+    "text": "وثيقة اصطناعية رقم DOC-103 صادرة عن قسم المرافق والتجهيزات ضمن مصدر DIWAN بتاريخ 2026-05-05 وحالة اعتماد (superseded) للإصدار 1. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-104",
+    "title": "Finance Record 104 - Operational Procedure",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-104",
+    "language": "en",
+    "department": "Finance",
+    "status": "unknown",
+    "version": 1,
+    "family_id": "FINA-037",
+    "date": "2026-05-08",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 6,
+    "text": "Synthetic institutional record DOC-104 owned by Finance in SHARED_FOLDERS, dated 2026-05-08, status=unknown, version=1. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-105",
+    "title": "Procurement Record 105 - Official Correspondence",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-105",
+    "language": "en",
+    "department": "Procurement",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PROC-038",
+    "date": "2026-05-11",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 1,
+    "text": "Synthetic institutional record DOC-105 owned by Procurement in DIWAN, dated 2026-05-11, status=approved, version=2. Documents CAVT vocational operations, review checkpoints, and filing traceability.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-106",
+    "title": "سجل التدريب والجودة رقم 106 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-106",
+    "language": "ar",
+    "department": "Training & Quality",
+    "status": "approved",
+    "version": 2,
+    "family_id": "TRAI-038",
+    "date": "2026-05-14",
+    "access_roles": [
+      "admin"
+    ],
+    "page": 2,
+    "text": "وثيقة اصطناعية رقم DOC-106 صادرة عن قسم التدريب والجودة ضمن مصدر SHARED_FOLDERS بتاريخ 2026-05-14 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-107",
+    "title": "سجل الشراكات رقم 107 - مراسلة رسمية",
+    "source": "DIWAN",
+    "source_ref": "DIWAN-2026-107",
+    "language": "ar",
+    "department": "Partnerships",
+    "status": "approved",
+    "version": 2,
+    "family_id": "PART-038",
+    "date": "2026-05-17",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 3,
+    "text": "وثيقة اصطناعية رقم DOC-107 صادرة عن قسم الشراكات ضمن مصدر DIWAN بتاريخ 2026-05-17 وحالة اعتماد (approved) للإصدار 2. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  },
+  {
+    "id": "DOC-108",
+    "title": "سجل الشؤون الأكاديمية رقم 108 - وثيقة تشغيلية",
+    "source": "SHARED_FOLDERS",
+    "source_ref": "SF-2026-108",
+    "language": "ar",
+    "department": "Academic Affairs",
+    "status": "draft",
+    "version": 3,
+    "family_id": "ACAD-039",
+    "date": "2026-05-20",
+    "access_roles": [
+      "staff",
+      "manager",
+      "admin"
+    ],
+    "page": 4,
+    "text": "وثيقة اصطناعية رقم DOC-108 صادرة عن قسم الشؤون الأكاديمية ضمن مصدر SHARED_FOLDERS بتاريخ 2026-05-20 وحالة اعتماد (draft) للإصدار 3. تغطي إجراءات المتابعة والتوثيق المؤسسي ومعايير الجودة في CAVT.",
+    "ocr_quality": null
+  }
+]
