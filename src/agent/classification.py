@@ -74,6 +74,8 @@ class FilingRecommendationResult:
 
     response: AgentResponse
     guide_entries: list[GuideEntry] = field(default_factory=list)
+    requires_human_approval: bool = True
+    editable_by_reviewer: bool = True
     latency_ms: float = 0.0
 
 
@@ -88,6 +90,8 @@ class ReviewerOverrideResult:
     original: FilingSuggestion
     updated: FilingSuggestion
     overridden_fields: list[str]
+    requires_human_approval: bool = True
+    editable_by_reviewer: bool = True
     reviewer_note: str | None = None
 
 
@@ -278,8 +282,6 @@ def recommend_filing(
             tags=[t.strip() for t in llm_out.tags if t.strip()],
             guide_ref=llm_out.guide_ref.strip(),
             rationale=(llm_out.rationale or llm_out.answer).strip(),
-            requires_human_approval=True,
-            editable_by_reviewer=True,
         )
         if not verified_citations:
             guide_doc_ids = {entry.source_document_id for entry in guide_entries}
@@ -340,16 +342,12 @@ def apply_reviewer_override(
             updates["tags"] = cleaned_tags
             overridden.append("tags")
 
-    updated = suggestion.model_copy(
-        update={
-            **updates,
-            "requires_human_approval": True,
-            "editable_by_reviewer": True,
-        }
-    )
+    updated = suggestion.model_copy(update=updates)
     return ReviewerOverrideResult(
         original=suggestion,
         updated=updated,
         overridden_fields=overridden,
+        requires_human_approval=True,
+        editable_by_reviewer=True,
         reviewer_note=reviewer_note.strip() if reviewer_note and reviewer_note.strip() else None,
     )
