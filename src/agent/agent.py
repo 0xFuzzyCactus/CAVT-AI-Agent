@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 
 from src.agent.citations import build_verified_citations, default_citations_from_evidence
 from src.agent.classification import FilingRecommendationResult, recommend_filing
+from src.agent.followups import FollowUpExtractionResult, identify_pending_followups
 from src.agent.llm import LLMProvider
 from src.agent.retrieval import BilingualRetriever, IndexedDocument
 from src.agent.schemas import AgentResponse, AuthorizedEvidence, LanguageCode, QueryRequest
@@ -272,5 +273,42 @@ class DocumentationAgent:
         return FilingRecommendationResult(
             response=filing.response,
             guide_entries=filing.guide_entries,
+            latency_ms=total_ms,
+        )
+
+    def identify_followups_from_evidence(
+        self,
+        request: QueryRequest,
+        authorized_evidence: Sequence[AuthorizedEvidence],
+    ) -> FollowUpExtractionResult:
+        """Identify pending correspondence follow-ups and flag uncertain statuses (Task 12)."""
+        return identify_pending_followups(request, authorized_evidence, llm=self._llm)
+
+    def identify_followups_query(
+        self,
+        request: QueryRequest,
+        authorized_corpus: Sequence[IndexedDocument],
+        *,
+        top_k: int = 8,
+        min_similarity: float = 0.0,
+    ) -> FollowUpExtractionResult:
+        """Retrieve authorized correspondence and extract pending/uncertain follow-ups."""
+        if self._retriever is None:
+            raise ValueError("A BilingualRetriever is required for identify_followups_query().")
+
+        started = time.perf_counter()
+        retrieval_out = self._retriever.retrieve(
+            request.query,
+            authorized_corpus,
+            top_k=top_k,
+            min_similarity=min_similarity,
+        )
+        followups = self.identify_followups_from_evidence(request, retrieval_out.results)
+        total_ms = round((time.perf_counter() - started) * 1000.0, 2)
+        return FollowUpExtractionResult(
+            response=followups.response,
+            items=followups.items,
+            confirmed_ids=followups.confirmed_ids,
+            uncertain_ids=followups.uncertain_ids,
             latency_ms=total_ms,
         )

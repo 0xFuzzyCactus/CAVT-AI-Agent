@@ -195,8 +195,8 @@ def test_t4_recommends_training_report_filing_tied_to_guide_sec_3_2() -> None:
     assert suggestion.folder == "/Shared/Training/Reports/2026"
     assert suggestion.tags == ["training", "report", "quality"]
     assert suggestion.guide_ref == "GUIDE-SEC-3.2"
-    assert suggestion.requires_human_approval is True
-    assert suggestion.editable_by_reviewer is True
+    assert result.requires_human_approval is True
+    assert result.editable_by_reviewer is True
     assert any(c.document_id == "DOC-008" for c in result.response.citations)
     assert any("human reviewer" in w.lower() for w in result.response.warnings)
 
@@ -224,7 +224,7 @@ def test_t4_reviewer_override_updates_fields_and_blocks_path_traversal() -> None
     assert override.updated.folder == "/Shared/Training/Reports/2026/Applied-AI"
     assert override.updated.owner_department == "Training & Quality"
     assert override.updated.guide_ref == "GUIDE-SEC-3.2"
-    assert override.updated.requires_human_approval is True
+    assert override.requires_human_approval is True
     assert override.original.folder == "/Shared/Training/Reports/2026"
 
     with pytest.raises(ValueError, match="parent traversal"):
@@ -297,7 +297,7 @@ def test_t4_live_gemini_helium_training_report_filing() -> None:
     assert suggestion.guide_ref == "GUIDE-SEC-3.2"
     assert suggestion.folder == "/Shared/Training/Reports/2026"
     assert "Training" in suggestion.owner_department
-    assert suggestion.requires_human_approval is True
+    assert result.requires_human_approval is True
     assert any(c.document_id == "DOC-008" for c in result.response.citations)
     print(
         f"\n[T4 LIVE] model={cfg.llm_model} latency_ms={result.latency_ms}\n"

@@ -1,37 +1,30 @@
-"""Typed schemas matching the shared contracts under contracts/.
+"""Typed schemas aligned directly with the canonical contracts in ``src/api/schemas.py``.
 
-All fields follow snake_case, ISO dates, and language codes ``ar`` and ``en``.
-Missing approval statuses remain ``unknown`` rather than being guessed.
+Re-exports the strict fail-closed models from ``src.api.schemas`` (Task 01 /
+PR #28) so Member A (AI), Member B (Systems), and Member C (Data & UI) share a
+single source of truth with ``extra="forbid"``, non-empty ``access_roles``, and
+validated ``SourceName`` values.
 """
 
 from __future__ import annotations
 
-from typing import Literal
+from pydantic import BaseModel, ConfigDict, Field
 
-from pydantic import BaseModel, Field
+from src.api.schemas import (
+    Citation,
+    DocumentRecord,
+    DocumentStatus,
+    FilingSuggestion,
+    LanguageCode,
+    QueryRequest,
+    QueryResponse,
+    RoleName,
+    SourceName,
+)
 
-DocumentStatus = Literal["approved", "draft", "superseded", "unknown"]
-LanguageCode = Literal["ar", "en"]
-SourceName = Literal["DIWAN", "SHARED_FOLDERS"]
-
-
-class DocumentRecord(BaseModel):
-    """Internal authorized record matching contracts/document.json."""
-
-    id: str
-    title: str
-    source: str
-    source_ref: str
-    language: LanguageCode
-    department: str
-    status: DocumentStatus = "unknown"
-    version: int = Field(default=1, ge=1)
-    family_id: str
-    date: str
-    access_roles: list[str] = Field(default_factory=list)
-    page: int | None = Field(default=None, ge=1)
-    text: str
-    ocr_quality: float | None = Field(default=None, ge=0.0, le=1.0)
+# Alias preserving backward compatibility inside src/agent/ while sharing the
+# exact strict 4-key contract from src/api/schemas.py.
+AgentResponse = QueryResponse
 
 
 class AuthorizedEvidence(BaseModel):
@@ -41,18 +34,20 @@ class AuthorizedEvidence(BaseModel):
     responses or prompts.
     """
 
-    id: str
-    title: str
-    source: str
-    source_ref: str
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(min_length=1)
+    title: str = Field(min_length=1)
+    source: SourceName
+    source_ref: str = Field(min_length=1)
     language: LanguageCode
-    department: str
+    department: str = Field(min_length=1)
     status: DocumentStatus = "unknown"
     version: int = Field(default=1, ge=1)
-    family_id: str
+    family_id: str = Field(min_length=1)
     date: str
     page: int | None = Field(default=None, ge=1)
-    text: str
+    text: str = Field(min_length=1)
     ocr_quality: float | None = Field(default=None, ge=0.0, le=1.0)
     similarity_score: float = 0.0
     rerank_score: float = 0.0
@@ -85,40 +80,16 @@ class AuthorizedEvidence(BaseModel):
         )
 
 
-class Citation(BaseModel):
-    """Verifiable source citation matching contracts/response.json."""
-
-    document_id: str
-    source: str
-    source_ref: str
-    page: int | None = Field(default=None, ge=1)
-    status: DocumentStatus = "unknown"
-
-
-class FilingSuggestion(BaseModel):
-    """Guide-backed filing recommendation requiring explicit human review."""
-
-    category: str
-    owner_department: str
-    folder: str
-    tags: list[str] = Field(default_factory=list)
-    guide_ref: str
-    rationale: str
-    requires_human_approval: bool = True
-    editable_by_reviewer: bool = True
-
-
-class QueryRequest(BaseModel):
-    """Planned request payload matching contracts/query.json (no client roles)."""
-
-    query: str = Field(min_length=1)
-    language: LanguageCode = "ar"
-
-
-class AgentResponse(BaseModel):
-    """Grounded response payload matching contracts/response.json."""
-
-    answer: str
-    citations: list[Citation] = Field(default_factory=list)
-    warnings: list[str] = Field(default_factory=list)
-    filing_suggestion: FilingSuggestion | None = None
+__all__ = [
+    "AgentResponse",
+    "AuthorizedEvidence",
+    "Citation",
+    "DocumentRecord",
+    "DocumentStatus",
+    "FilingSuggestion",
+    "LanguageCode",
+    "QueryRequest",
+    "QueryResponse",
+    "RoleName",
+    "SourceName",
+]

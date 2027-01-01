@@ -18,6 +18,13 @@ from src.agent.config import (
     AgentConfig,
 )
 from src.agent.embeddings import EmbeddingProvider, GeminiEmbeddingClient, normalize_vector
+from src.agent.followups import (
+    FollowUpCandidate,
+    FollowUpCertainty,
+    FollowUpExtractionResult,
+    extract_followup_candidates,
+    identify_pending_followups,
+)
 from src.agent.llm import (
     DEFAULT_THINKING_LEVEL,
     GeminiLLMClient,
@@ -51,6 +58,9 @@ __all__ = [
     "FamilyVersionResolution",
     "FilingLLMOutput",
     "FilingRecommendationResult",
+    "FollowUpCandidate",
+    "FollowUpCertainty",
+    "FollowUpExtractionResult",
     "GeminiEmbeddingClient",
     "GeminiLLMClient",
     "GroundedLLMOutput",
@@ -66,6 +76,8 @@ __all__ = [
     "build_verified_citations",
     "detect_evidence_conflicts",
     "evidence_to_citation",
+    "extract_followup_candidates",
+    "identify_pending_followups",
     "normalize_vector",
     "parse_guide_entries",
     "recommend_filing",
