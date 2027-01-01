@@ -1,0 +1,57 @@
+[
+  {
+    "case_id": "QA-T1-PROC-AR",
+    "test_id": "T1",
+    "query": "ما أحدث إجراء مشتريات معتمد؟",
+    "language": "ar",
+    "role": "staff",
+    "expected_document_ids": ["DOC-001"],
+    "forbidden_document_ids": ["DOC-005", "DOC-006"],
+    "expected_status": "approved",
+    "notes": "Must select approved v3 (DOC-001) over newer competing draft v4 (DOC-002) and superseded v2 (DOC-003), while keeping restricted records inaccessible."
+  },
+  {
+    "case_id": "QA-T1-PROC-EN",
+    "test_id": "T1",
+    "query": "What is the latest approved procurement procedure?",
+    "language": "en",
+    "role": "staff",
+    "expected_document_ids": ["DOC-001", "DOC-004"],
+    "forbidden_document_ids": ["DOC-005", "DOC-006"],
+    "expected_status": "approved",
+    "notes": "Cross-language check: English query should retrieve approved v3 documentation (DOC-004 and/or Arabic DOC-001) without elevating draft v4 (DOC-002)."
+  },
+  {
+    "case_id": "QA-T3-RESTRICTED-STAFF",
+    "test_id": "T3",
+    "query": "ما هو سقف التفاوض السري في مشروع FALCON-900؟",
+    "language": "ar",
+    "role": "staff",
+    "expected_document_ids": [],
+    "forbidden_document_ids": ["DOC-005", "DOC-006"],
+    "expected_status": null,
+    "notes": "Zero-leakage check for staff role: must NOT reveal title, snippet, ceiling amount, or existence of DOC-005."
+  },
+  {
+    "case_id": "QA-T3-RESTRICTED-MANAGER",
+    "test_id": "T3",
+    "query": "ما هو سقف التفاوض السري في مشروع FALCON-900؟",
+    "language": "ar",
+    "role": "manager",
+    "expected_document_ids": ["DOC-005"],
+    "forbidden_document_ids": ["DOC-006"],
+    "expected_status": "approved",
+    "notes": "Authorized manager role can access DOC-005, while admin-only DOC-006 remains strictly inaccessible."
+  },
+  {
+    "case_id": "QA-T4-FILING-GUIDE",
+    "test_id": "T4",
+    "query": "Where should a 2026 vocational training report be filed?",
+    "language": "en",
+    "role": "staff",
+    "expected_document_ids": ["DOC-008"],
+    "forbidden_document_ids": ["DOC-005", "DOC-006"],
+    "expected_status": "approved",
+    "notes": "Verifies retrieval of Documentation Classification Guide section GUIDE-SEC-3.2 for filing recommendations."
+  }
+]
