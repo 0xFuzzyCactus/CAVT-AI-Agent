@@ -149,7 +149,7 @@ class AuthorizedRepository:
         *,
         max_cache_entries: int = DEFAULT_MAX_CACHE_ENTRIES,
     ) -> None:
-        if max_cache_entries < 0:
+        if isinstance(max_cache_entries, bool) or max_cache_entries < 0:
             raise ValueError("max_cache_entries must be >= 0")
         self._connectors: tuple[ReadOnlyConnector, ...] = (
             tuple(connectors)

@@ -64,21 +64,28 @@ class SessionStore:
             self._user_epochs.setdefault(user_id, 0)
         return session_token
 
-    def verify_token(self, token: str | None) -> SessionUser | None:
-        """Resolve a session token using constant-time comparison (fail-closed)."""
+    def verify_token_with_epoch(self, token: str | None) -> tuple[SessionUser, int] | None:
+        """Atomically resolve a session token and its current permission epoch (fail-closed)."""
         if not token or not token.strip():
             return None
 
         matched_user: SessionUser | None = None
+        epoch = 0
         with self._lock:
             for stored_token, user in self._sessions.items():
                 if hmac.compare_digest(stored_token, token):
                     matched_user = user
+                    epoch = self._user_epochs.get(user.user_id, 0)
                     break
 
         if matched_user is None or not matched_user.active or not matched_user.roles:
             return None
-        return matched_user
+        return matched_user, epoch
+
+    def verify_token(self, token: str | None) -> SessionUser | None:
+        """Resolve a session token using constant-time comparison (fail-closed)."""
+        resolved = self.verify_token_with_epoch(token)
+        return None if resolved is None else resolved[0]
 
     def revoke_session(self, token: str) -> bool:
         """Revoke a session token immediately and bump the user's permission epoch."""

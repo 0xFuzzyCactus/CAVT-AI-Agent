@@ -42,6 +42,7 @@ from tests.load.workloads import (
     STAFF_QUERIES,
     QueryCase,
     find_rbac_leaks,
+    make_uncached_query,
 )
 
 
@@ -141,13 +142,32 @@ class BaseRoleLoadUser(HttpUser):
         self._unauth_doc_cycle = itertools.cycle(unauth_ids) if unauth_ids else None
         self._step = 0
 
+    def _decode_json(self, resp: Any, endpoint_name: str, context: str) -> Any | None:
+        try:
+            return resp.json()
+        except ValueError:
+            detail = f"{endpoint_name} ({context}) -> invalid JSON"
+            _TRACKER.record_contract_error(detail)
+            resp.failure(detail)
+            return None
+
+    def _check_leaks(self, resp: Any, body: Any, context: str) -> bool:
+        leaks = find_rbac_leaks(self.role, body, filename=_corpus_filename())
+        if leaks:
+            for leak in leaks:
+                _TRACKER.record_leak(f"{context}: {leak}")
+            resp.failure("; ".join(leaks))
+            return False
+        return True
+
     def _run_query(self) -> None:
         case = next(self._query_cycle)
         self._step += 1
-        query_text = case.query
-        if _query_mode() == "uncached":
-            # Add benign whitespace variation while keeping semantic/lexical tokens intact.
-            query_text = f"{case.query}{' ' * ((self._step % 3) + 1)}"
+        query_text = (
+            make_uncached_query(case.query, self._step)
+            if _query_mode() == "uncached"
+            else case.query
+        )
 
         endpoint_name = f"POST /query [{self.role}]"
         with self.client.post(
@@ -164,19 +184,8 @@ class BaseRoleLoadUser(HttpUser):
                 resp.failure(detail)
                 return
 
-            try:
-                body = resp.json()
-            except ValueError:
-                detail = f"{endpoint_name} ({case.label}) -> invalid JSON"
-                _TRACKER.record_contract_error(detail)
-                resp.failure(detail)
-                return
-
-            leaks = find_rbac_leaks(self.role, body, filename=_corpus_filename())
-            if leaks:
-                for leak in leaks:
-                    _TRACKER.record_leak(f"{case.label}: {leak}")
-                resp.failure("; ".join(leaks))
+            body = self._decode_json(resp, endpoint_name, case.label)
+            if body is None or not self._check_leaks(resp, body, case.label):
                 return
 
             citations = body.get("citations") or []
@@ -216,12 +225,8 @@ class BaseRoleLoadUser(HttpUser):
                 _TRACKER.record_contract_error(detail)
                 resp.failure(detail)
                 return
-            body = resp.json()
-            leaks = find_rbac_leaks(self.role, body, filename=_corpus_filename())
-            if leaks:
-                for leak in leaks:
-                    _TRACKER.record_leak(f"open({doc_id}): {leak}")
-                resp.failure("; ".join(leaks))
+            body = self._decode_json(resp, endpoint_name, doc_id)
+            if body is None or not self._check_leaks(resp, body, f"open({doc_id})"):
                 return
             if body.get("id") != doc_id:
                 detail = f"{endpoint_name} returned mismatched id {body.get('id')!r}"
@@ -249,12 +254,8 @@ class BaseRoleLoadUser(HttpUser):
                 _TRACKER.record_leak(detail)
                 resp.failure(detail)
                 return
-            body = resp.json()
-            leaks = find_rbac_leaks(self.role, body, filename=_corpus_filename())
-            if leaks:
-                for leak in leaks:
-                    _TRACKER.record_leak(f"denied_open({doc_id}): {leak}")
-                resp.failure("; ".join(leaks))
+            body = self._decode_json(resp, endpoint_name, doc_id)
+            if body is None or not self._check_leaks(resp, body, f"denied_open({doc_id})"):
                 return
             if body.get("error_code") != "not_found":
                 detail = f"{endpoint_name} unexpected error_code={body.get('error_code')!r}"
@@ -286,16 +287,58 @@ class StaffLoadUser(BaseRoleLoadUser):
 
     @task(1)
     def verify_review_forbidden(self) -> None:
+        endpoint_name = "GET /reviews/audit [denied-403:staff]"
         with self.client.get(
             "/reviews/audit",
             headers=self._headers,
-            name="GET /reviews/audit [denied-403:staff]",
+            name=endpoint_name,
             catch_response=True,
         ) as resp:
             _TRACKER.record_request(self.role)
             if resp.status_code != 403:
                 detail = f"staff /reviews/audit expected 403, got HTTP {resp.status_code}"
                 _TRACKER.record_leak(detail)
+                resp.failure(detail)
+                return
+            body = self._decode_json(resp, endpoint_name, "audit_403")
+            if body is None or not self._check_leaks(resp, body, "staff_audit_403"):
+                return
+            if body.get("error_code") != "access_denied":
+                detail = f"{endpoint_name} unexpected error_code={body.get('error_code')!r}"
+                _TRACKER.record_contract_error(detail)
+                resp.failure(detail)
+                return
+            resp.success()
+
+    @task(1)
+    def verify_post_review_forbidden(self) -> None:
+        endpoint_name = "POST /reviews [denied-403:staff]"
+        action_id = f"ACT-T6-STF-{next(_ACTION_COUNTER):06d}"
+        with self.client.post(
+            "/reviews",
+            json={
+                "action_id": action_id,
+                "document_id": "DOC-012",
+                "decision": "approve",
+                "confirmed": True,
+                "reason": "T6 negative staff review check",
+            },
+            headers=self._headers,
+            name=endpoint_name,
+            catch_response=True,
+        ) as resp:
+            _TRACKER.record_request(self.role)
+            if resp.status_code != 403:
+                detail = f"staff POST /reviews expected 403, got HTTP {resp.status_code}"
+                _TRACKER.record_leak(detail)
+                resp.failure(detail)
+                return
+            body = self._decode_json(resp, endpoint_name, action_id)
+            if body is None or not self._check_leaks(resp, body, "staff_post_review_403"):
+                return
+            if body.get("error_code") != "access_denied":
+                detail = f"{endpoint_name} unexpected error_code={body.get('error_code')!r}"
+                _TRACKER.record_contract_error(detail)
                 resp.failure(detail)
                 return
             resp.success()
@@ -323,6 +366,7 @@ class ManagerLoadUser(BaseRoleLoadUser):
 
     @task(1)
     def submit_simulated_review(self) -> None:
+        endpoint_name = "POST /reviews [manager]"
         action_id = f"ACT-T6-MGR-{next(_ACTION_COUNTER):06d}"
         with self.client.post(
             "/reviews",
@@ -335,7 +379,7 @@ class ManagerLoadUser(BaseRoleLoadUser):
                 "reason": "T6 concurrent simulated review check",
             },
             headers=self._headers,
-            name="POST /reviews [manager]",
+            name=endpoint_name,
             catch_response=True,
         ) as resp:
             _TRACKER.record_request(self.role)
@@ -344,7 +388,9 @@ class ManagerLoadUser(BaseRoleLoadUser):
                 _TRACKER.record_contract_error(detail)
                 resp.failure(detail)
                 return
-            body = resp.json()
+            body = self._decode_json(resp, endpoint_name, action_id)
+            if body is None or not self._check_leaks(resp, body, f"mgr_review({action_id})"):
+                return
             if body.get("simulated") is not True or body.get("source_modified") is not False:
                 detail = f"manager POST /reviews violated simulation flags: {body}"
                 _TRACKER.record_contract_error(detail)
@@ -353,11 +399,47 @@ class ManagerLoadUser(BaseRoleLoadUser):
             resp.success()
 
     @task(1)
+    def probe_admin_review_masked_404(self) -> None:
+        endpoint_name = "POST /reviews [denied-404:manager]"
+        action_id = f"ACT-T6-MGR-DENY-{next(_ACTION_COUNTER):06d}"
+        with self.client.post(
+            "/reviews",
+            json={
+                "action_id": action_id,
+                "document_id": "DOC-006",
+                "decision": "approve",
+                "confirmed": True,
+                "reason": "T6 cross-tier review existence masking check",
+            },
+            headers=self._headers,
+            name=endpoint_name,
+            catch_response=True,
+        ) as resp:
+            _TRACKER.record_request(self.role)
+            if resp.status_code != 404:
+                detail = (
+                    f"manager POST /reviews on DOC-006 expected 404, got HTTP {resp.status_code}"
+                )
+                _TRACKER.record_leak(detail)
+                resp.failure(detail)
+                return
+            body = self._decode_json(resp, endpoint_name, action_id)
+            if body is None or not self._check_leaks(resp, body, "mgr_denied_review_404"):
+                return
+            if body.get("error_code") != "not_found":
+                detail = f"{endpoint_name} unexpected error_code={body.get('error_code')!r}"
+                _TRACKER.record_contract_error(detail)
+                resp.failure(detail)
+                return
+            resp.success()
+
+    @task(1)
     def inspect_audit_without_admin_leaks(self) -> None:
+        endpoint_name = "GET /reviews/audit [manager]"
         with self.client.get(
             "/reviews/audit",
             headers=self._headers,
-            name="GET /reviews/audit [manager]",
+            name=endpoint_name,
             catch_response=True,
         ) as resp:
             _TRACKER.record_request(self.role)
@@ -366,11 +448,8 @@ class ManagerLoadUser(BaseRoleLoadUser):
                 _TRACKER.record_contract_error(detail)
                 resp.failure(detail)
                 return
-            leaks = find_rbac_leaks("manager", resp.json(), filename=_corpus_filename())
-            if leaks:
-                for leak in leaks:
-                    _TRACKER.record_leak(f"manager_audit: {leak}")
-                resp.failure("; ".join(leaks))
+            body = self._decode_json(resp, endpoint_name, "manager_audit")
+            if body is None or not self._check_leaks(resp, body, "manager_audit"):
                 return
             resp.success()
 
@@ -393,6 +472,7 @@ class AdminLoadUser(BaseRoleLoadUser):
 
     @task(1)
     def submit_admin_restricted_review(self) -> None:
+        endpoint_name = "POST /reviews [admin]"
         action_id = f"ACT-T6-ADM-{next(_ACTION_COUNTER):06d}"
         with self.client.post(
             "/reviews",
@@ -404,7 +484,7 @@ class AdminLoadUser(BaseRoleLoadUser):
                 "reason": "T6 concurrent admin review isolation test",
             },
             headers=self._headers,
-            name="POST /reviews [admin]",
+            name=endpoint_name,
             catch_response=True,
         ) as resp:
             _TRACKER.record_request(self.role)
@@ -413,7 +493,9 @@ class AdminLoadUser(BaseRoleLoadUser):
                 _TRACKER.record_contract_error(detail)
                 resp.failure(detail)
                 return
-            body = resp.json()
+            body = self._decode_json(resp, endpoint_name, action_id)
+            if body is None or not self._check_leaks(resp, body, f"admin_review({action_id})"):
+                return
             if body.get("simulated") is not True or body.get("source_modified") is not False:
                 detail = f"admin POST /reviews violated simulation flags: {body}"
                 _TRACKER.record_contract_error(detail)
@@ -423,10 +505,11 @@ class AdminLoadUser(BaseRoleLoadUser):
 
     @task(1)
     def inspect_audit(self) -> None:
+        endpoint_name = "GET /reviews/audit [admin]"
         with self.client.get(
             "/reviews/audit",
             headers=self._headers,
-            name="GET /reviews/audit [admin]",
+            name=endpoint_name,
             catch_response=True,
         ) as resp:
             _TRACKER.record_request(self.role)
@@ -435,10 +518,7 @@ class AdminLoadUser(BaseRoleLoadUser):
                 _TRACKER.record_contract_error(detail)
                 resp.failure(detail)
                 return
-            leaks = find_rbac_leaks("admin", resp.json(), filename=_corpus_filename())
-            if leaks:
-                for leak in leaks:
-                    _TRACKER.record_leak(f"admin_audit: {leak}")
-                resp.failure("; ".join(leaks))
+            body = self._decode_json(resp, endpoint_name, "admin_audit")
+            if body is None or not self._check_leaks(resp, body, "admin_audit"):
                 return
             resp.success()

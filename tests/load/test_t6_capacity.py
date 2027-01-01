@@ -17,6 +17,9 @@ Verifies:
 
 from __future__ import annotations
 
+import json
+import subprocess
+import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from importlib.metadata import PackageNotFoundError, distribution
@@ -31,7 +34,9 @@ from src.api.reviews import DuplicateActionError, ReviewService
 from src.api.schemas import QueryRequest, ReviewDecisionRequest
 from src.connectors.diwan import DiwanReadOnlyConnector
 from src.connectors.shared_folders import SharedFoldersReadOnlyConnector
+from src.ingestion.loaders import load_document_fixtures
 from tests.load.benchmark import (
+    _collect_benchmark_failures,
     collect_hardware_specs,
     measure_corpus_stats,
     measure_pdf_and_ocr_workload,
@@ -46,9 +51,13 @@ from tests.load.server import (
     build_load_app,
 )
 from tests.load.workloads import (
+    ADMIN_QUERIES,
+    MANAGER_QUERIES,
     MVP_CORPUS_FILENAME,
     SIMULATED_FILING_OVERRIDE,
+    STAFF_QUERIES,
     find_rbac_leaks,
+    make_uncached_query,
 )
 
 
@@ -129,10 +138,91 @@ def test_t6_leak_detector_catches_restricted_ids_markers_and_access_roles() -> N
         acl_leaks = find_rbac_leaks(role, leaked_acl)
         assert any("access_roles" in item for item in acl_leaks)
 
+    # Case-insensitive IDs/markers and Arabic spelling normalization must be caught.
+    assert find_rbac_leaks("staff", {"answer": "See doc-005 and falcon-900", "citations": []})
+    assert find_rbac_leaks("staff", {"answer": "Ref diwan-2026-conf-005", "citations": []})
+    assert find_rbac_leaks("manager", {"answer": "See audit-x7 and sec-vault-9", "citations": []})
+    assert find_rbac_leaks(
+        "staff", {"answer": "تقرير مراجعه الاجور والامتيازات الداخليه", "citations": []}
+    )
+
+    # Every restricted title and first-sentence snippet must be caught with zero false positives.
+    records = load_document_fixtures(MVP_CORPUS_FILENAME)
+    for role in ("staff", "manager"):
+        for record in records:
+            if role not in record.access_roles:
+                assert find_rbac_leaks(role, {"answer": record.title, "citations": []}), (
+                    f"Missed restricted title for {role}: {record.id}"
+                )
+                first_sentence = record.text.split(".")[0].strip()
+                if len(first_sentence) >= 20:
+                    assert find_rbac_leaks(role, {"answer": first_sentence, "citations": []}), (
+                        f"Missed restricted snippet for {role}: {record.id}"
+                    )
+            else:
+                authorized_payload = record.model_dump(exclude={"access_roles"})
+                assert find_rbac_leaks(role, authorized_payload) == [], (
+                    f"False positive on authorized {record.id} for {role}"
+                )
+
+
+def test_t6_uncached_query_bypasses_lru_cache_without_changing_citations() -> None:
+    store, tokens = create_default_demo_sessions()
+    sessions = {role: store.verify_token(tokens[role]) for role in ("staff", "manager", "admin")}
+    assert all(s is not None for s in sessions.values())
+
+    repo = AuthorizedRepository(
+        connectors=(
+            DiwanReadOnlyConnector(filename=MVP_CORPUS_FILENAME),
+            SharedFoldersReadOnlyConnector(filename=MVP_CORPUS_FILENAME),
+        ),
+        max_cache_entries=512,
+    )
+
+    # 9 steps of the same query must create 9 distinct cache entries (zero silent cache hits).
+    staff_session = sessions["staff"]
+    assert staff_session is not None
+    for step in range(1, 10):
+        busted = make_uncached_query(STAFF_QUERIES[0].query, step)
+        resp = repo.answer_authorized_query(
+            staff_session, QueryRequest(query=busted, language=STAFF_QUERIES[0].language)
+        )
+        assert any(c.document_id in STAFF_QUERIES[0].expected_any_doc_ids for c in resp.citations)
+    assert repo.cache_size == 9
+
+    # Verify all 21 workload queries yield identical citations before and after cache busting.
+    for role, cases in (
+        ("staff", STAFF_QUERIES),
+        ("manager", MANAGER_QUERIES),
+        ("admin", ADMIN_QUERIES),
+    ):
+        session = sessions[role]
+        assert session is not None
+        for idx, case in enumerate(cases, 1):
+            base_resp = repo.answer_authorized_query(
+                session, QueryRequest(query=case.query, language=case.language)
+            )
+            busted_resp = repo.answer_authorized_query(
+                session,
+                QueryRequest(query=make_uncached_query(case.query, idx), language=case.language),
+            )
+            assert [c.document_id for c in base_resp.citations] == [
+                c.document_id for c in busted_resp.citations
+            ], f"Cache bust changed retrieval for {role}/{case.label}"
+
 
 def test_t6_load_server_fails_closed_without_ephemeral_tokens() -> None:
     with pytest.raises(ValueError, match="CAVT_LOAD_STAFF_TOKEN"):
         build_load_app({})
+
+    with pytest.raises(ValueError, match="distinct"):
+        build_load_app(
+            {
+                ENV_STAFF_TOKEN: "duplicate-token-value",
+                ENV_MANAGER_TOKEN: "duplicate-token-value",
+                ENV_ADMIN_TOKEN: "ephemeral-admin-test-token",
+            }
+        )
 
     with pytest.raises(ValueError, match="max_cache_entries"):
         build_load_app(
@@ -144,10 +234,64 @@ def test_t6_load_server_fails_closed_without_ephemeral_tokens() -> None:
             }
         )
 
+    # Blank cache env var falls back cleanly to DEFAULT_MAX_CACHE_ENTRIES.
+    app = build_load_app(
+        {
+            ENV_STAFF_TOKEN: "ephemeral-staff-test-token",
+            ENV_MANAGER_TOKEN: "ephemeral-manager-test-token",
+            ENV_ADMIN_TOKEN: "ephemeral-admin-test-token",
+            ENV_CACHE_MAX_ENTRIES: "",
+        }
+    )
+    assert app.state.repository.cache_size == 0
+
+
+def test_t6_benchmark_cli_and_invariants_reject_invalid_inputs_and_leaks() -> None:
+    with pytest.raises(ValueError, match="duration_seconds"):
+        run_locust_http_benchmark(duration_seconds=0)
+    with pytest.raises(ValueError, match="queries_per_user"):
+        measure_pgvector_concurrent_capacity(queries_per_user=0)
+
+    proc = subprocess.run(
+        [sys.executable, "-m", "tests.load.benchmark", "--duration", "0"],
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+    assert proc.returncode == 2
+    assert "value must be >= 1" in proc.stderr
+
+    failing_report = {
+        "pgvector": {
+            "rbac_leak_count": 1,
+            "rbac_divergence_verified": False,
+            "min_rows_per_query": 0,
+        },
+        "locust_http_uncached": {
+            "locust_exit_code": 1,
+            "aggregated": {"failures": 2},
+            "rbac_leak_count": 1,
+            "contract_error_count": 1,
+            "source_fixture_unchanged": False,
+        },
+        "locust_http_mixed": {
+            "locust_exit_code": 0,
+            "aggregated": {"failures": 0},
+            "rbac_leak_count": 0,
+            "contract_error_count": 0,
+            "source_fixture_unchanged": True,
+        },
+    }
+    failures = _collect_benchmark_failures(failing_report)
+    assert len(failures) == 8
+
 
 def test_t6_authorized_repository_bounded_lru_cache_and_zero_cache_mode() -> None:
     with pytest.raises(ValueError, match="max_cache_entries"):
         AuthorizedRepository(max_cache_entries=-5)
+    with pytest.raises(ValueError, match="max_cache_entries"):
+        AuthorizedRepository(max_cache_entries=True)
 
     store, tokens = create_default_demo_sessions()
     staff = store.verify_token(tokens["staff"])
@@ -264,6 +408,109 @@ def test_t6_session_store_thread_safety_under_concurrent_revocation() -> None:
         assert store.verify_token(tok) is not None
 
 
+def test_t6_concurrent_http_mid_flight_role_revocation_prevents_stale_cache_leaks() -> None:
+    """Revoking manager role mid-flight during concurrent HTTP traffic must stop leaks instantly."""
+    store = SessionStore()
+    staff_token = store.issue_session(
+        user_id="t6-rev-staff", username="staff.rev", roles=("staff",)
+    )
+    dual_token = store.issue_session(
+        user_id="t6-rev-dual", username="dual.rev", roles=("staff", "manager")
+    )
+    repo = AuthorizedRepository(
+        connectors=(
+            DiwanReadOnlyConnector(filename=MVP_CORPUS_FILENAME),
+            SharedFoldersReadOnlyConnector(filename=MVP_CORPUS_FILENAME),
+        ),
+        max_cache_entries=64,
+    )
+    app = create_app(session_store=store, repository=repo, review_service=ReviewService())
+
+    # Warm dual user's authorized cache entry before revocation.
+    with TestClient(app) as warmup_client:
+        warm = warmup_client.post(
+            "/query",
+            json={"query": "FALCON-900", "language": "ar"},
+            headers={"Authorization": f"Bearer {dual_token}"},
+        )
+        assert warm.status_code == 200
+        assert any(c["document_id"] == "DOC-005" for c in warm.json()["citations"])
+
+    resolved_before = store.verify_token_with_epoch(dual_token)
+    assert resolved_before is not None and resolved_before[1] == 0
+
+    revoked_event = threading.Event()
+    post_revoke_leaks: list[str] = []
+    staff_leaks: list[str] = []
+
+    def _dual_worker() -> None:
+        with TestClient(app) as client:
+            headers = {"Authorization": f"Bearer {dual_token}"}
+            for _ in range(25):
+                is_after = revoked_event.is_set()
+                q_res = client.post(
+                    "/query",
+                    json={"query": "FALCON-900", "language": "ar"},
+                    headers=headers,
+                )
+                assert q_res.status_code == 200
+                d_res = client.get("/documents/DOC-005", headers=headers)
+                assert d_res.status_code in (200, 404)
+                if is_after:
+                    leaks = find_rbac_leaks("staff", q_res.json())
+                    if leaks:
+                        post_revoke_leaks.extend(leaks)
+                    if d_res.status_code != 404:
+                        post_revoke_leaks.append(f"post-revoke open returned {d_res.status_code}")
+
+    def _staff_worker() -> None:
+        with TestClient(app) as client:
+            headers = {"Authorization": f"Bearer {staff_token}"}
+            for _ in range(25):
+                res = client.post(
+                    "/query",
+                    json={"query": "FALCON-900", "language": "ar"},
+                    headers=headers,
+                )
+                assert res.status_code == 200
+                staff_leaks.extend(find_rbac_leaks("staff", res.json()))
+
+    def _revoker() -> None:
+        store.revoke_user_roles("t6-rev-dual", ("manager",))
+        revoked_event.set()
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        f_dual = pool.submit(_dual_worker)
+        f_staff = pool.submit(_staff_worker)
+        f_rev = pool.submit(_revoker)
+        for fut in (f_dual, f_staff, f_rev):
+            fut.result()
+
+    resolved_after = store.verify_token_with_epoch(dual_token)
+    assert resolved_after is not None
+    assert resolved_after[0].roles == frozenset({"staff"})
+    assert resolved_after[1] == 1
+    assert staff_leaks == []
+    assert post_revoke_leaks == []
+
+    # Final sequential confirmation after revocation: zero DOC-005 citations and masked 404.
+    with TestClient(app) as verify_client:
+        final_q = verify_client.post(
+            "/query",
+            json={"query": "FALCON-900", "language": "ar"},
+            headers={"Authorization": f"Bearer {dual_token}"},
+        )
+        assert final_q.status_code == 200
+        assert final_q.json()["citations"] == []
+        assert find_rbac_leaks("staff", final_q.json()) == []
+        final_d = verify_client.get(
+            "/documents/DOC-005",
+            headers={"Authorization": f"Bearer {dual_token}"},
+        )
+        assert final_d.status_code == 404
+        assert json.loads(final_d.text)["error_code"] == "not_found"
+
+
 def test_t6_review_service_atomic_duplicate_rejection_under_concurrency() -> None:
     store, tokens = create_default_demo_sessions()
     manager_session = store.verify_token(tokens["manager"])
@@ -367,5 +614,8 @@ def test_t6_pgvector_index_size_and_three_concurrent_rbac_sessions() -> None:
     assert result["database_bytes"] > result["total_relation_bytes"]
     assert result["concurrent_users"] == 3
     assert result["total_queries"] == 30
+    assert result["total_rows_returned"] >= 30
+    assert result["min_rows_per_query"] >= 1
+    assert result["rbac_divergence_verified"] is True
     assert result["queries_per_second"] > 0
     assert result["rbac_leak_count"] == 0

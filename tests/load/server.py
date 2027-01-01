@@ -42,11 +42,15 @@ def build_load_app(env: Mapping[str, str] | None = None) -> FastAPI:
     staff_token = _require_token(source_env, ENV_STAFF_TOKEN)
     manager_token = _require_token(source_env, ENV_MANAGER_TOKEN)
     admin_token = _require_token(source_env, ENV_ADMIN_TOKEN)
+    if len({staff_token, manager_token, admin_token}) != 3:
+        raise ValueError("Ephemeral session tokens for staff, manager, and admin must be distinct")
 
     corpus_file = (
         source_env.get(ENV_CORPUS_FILE, MVP_CORPUS_FILENAME).strip() or MVP_CORPUS_FILENAME
     )
-    raw_cache = source_env.get(ENV_CACHE_MAX_ENTRIES, str(DEFAULT_MAX_CACHE_ENTRIES)).strip()
+    raw_cache = source_env.get(
+        ENV_CACHE_MAX_ENTRIES, str(DEFAULT_MAX_CACHE_ENTRIES)
+    ).strip() or str(DEFAULT_MAX_CACHE_ENTRIES)
     max_cache_entries = int(raw_cache)
 
     store = SessionStore()
