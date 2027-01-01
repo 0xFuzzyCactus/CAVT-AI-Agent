@@ -12,7 +12,7 @@
 | Parameter | Observed Value |
 | --- | --- |
 | **Measurement Basis** | **OBSERVED** (local host execution) |
-| **Base Commit** | `3472188` (`origin/main`, branch `feat/16-t6-capacity`) |
+| **Verified Commit** | `4cda4c0` (`git_dirty: false`, branch `feat/16-t6-capacity` over `origin/main` `3472188`) |
 | **CPU** | `12th Gen Intel(R) Core(TM) i3-1215U` (6 physical cores / **8 logical CPUs**) |
 | **RAM** | **7.47 GiB** total |
 | **Disk** | **463.2 GiB** NVMe SSD (**376.6 GiB** free) |
@@ -44,16 +44,16 @@ All measurements use **100% approved synthetic fixtures** (`data/fixtures/mvp_co
 | **PostgreSQL Indexes (`pg_indexes_size`)** | **73,728 B** (`72 KiB` — PK + GIN `access_roles` + 2 B-trees) |
 | **PostgreSQL Total Relation (`pg_total_relation_size`)** | **696,320 B** (`680 KiB` — heap + TOAST vector storage + indexes) |
 | **PostgreSQL Database (`pg_database_size('cavt')`)** | **8,483,299 B** (`8.09 MiB`) |
-| **Index Build Elapsed Time (`rebuild_pgvector_index`)** | **178.02 ms** (offline deterministic `HashEmbeddingProvider` 768d) |
+| **Index Build Elapsed Time (`rebuild_pgvector_index`)** | **213.84 ms** (offline deterministic `HashEmbeddingProvider` 768d; exact cosine scan + GIN `access_roles` + B-tree metadata indexes) |
 | **Local Tesseract OCR Models (`.local/tessdata`)** | **5,545,144 B** (`5.29 MiB`, `ara` + `eng` `tessdata_fast`) |
 
 ### 2.2 Live PDF Parsing & Arabic Tesseract OCR Ingestion (CPU-Only)
 
 | Synthetic PDF Sample | File Size | Pages | OCR Used | `ocr_quality` | Low-Quality Flag | Observed Parse Time |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Native bilingual digital PDF (EN + AR) | `278.2 KiB` (`284,895 B`) | 2 | No | `null` | `False` | **13.07 ms** (~6.5 ms/page) |
-| Clean Arabic scanned PDF (`160 DPI`) | `2.53 MiB` (`2,650,904 B`) | 1 | Yes (`ara+eng`) | `0.860` | `False` | **764.24 ms** |
-| Degraded Arabic scanned PDF (`85 DPI`, skew/noise) | `734.6 KiB` (`752,273 B`) | 1 | Yes (`ara+eng`) | `0.347` | **`True`** | **1,126.97 ms** |
+| Native bilingual digital PDF (EN + AR) | `278.2 KiB` (`284,895 B`) | 2 | No | `null` | `False` | **13.47 ms** (~6.7 ms/page) |
+| Clean Arabic scanned PDF (`160 DPI`) | `2.53 MiB` (`2,650,904 B`) | 1 | Yes (`ara+eng`) | `0.860` | `False` | **868.24 ms** |
+| Degraded Arabic scanned PDF (`85 DPI`, skew/noise) | `734.6 KiB` (`752,273 B`) | 1 | Yes (`ara+eng`) | `0.347` | **`True`** | **1,225.92 ms** |
 
 > **Operational takeaway:** Native digital PDF parsing is negligible (~7 ms/page), whereas CPU-only Tesseract Arabic OCR requires ~0.8–1.1 s per scanned page. Bulk OCR ingestion must run as background/batch indexing jobs rather than blocking interactive user queries.
 
@@ -65,50 +65,52 @@ All measurements use **100% approved synthetic fixtures** (`data/fixtures/mvp_co
 
 Executed via `.venv/bin/python -m tests.load.benchmark --duration 20 --pg-queries 50` using a real Uvicorn loopback server (`tests/load/server.py`) and a separate Locust subprocess (`tests/load/locustfile.py`, `-u 3 -r 3 --run-time 20s`, `fixed_count = 1` per role: 1 `staff`, 1 `manager`, 1 `admin`, think time `50–150 ms`).
 
-Every workload mixes bilingual Arabic & English `POST /query` calls (T1 procurement, T2 Partner X, T4 filing, UC4 follow-ups, OCR-degraded records, unanswerable abstention, and restricted probes), authorized & denied `GET /documents/{id}` calls, and `POST /reviews` / `GET /reviews/audit` checks.
+Every workload mixes bilingual Arabic & English `POST /query` calls (T1 procurement, T2 Partner X, T4 filing, UC4 follow-ups, OCR-degraded records, unanswerable abstention, and restricted probes), authorized & denied `GET /documents/{id}` calls, and `POST /reviews` (including `staff` `403` and `manager` cross-tier `404` probes) + `GET /reviews/audit` checks, continuously validating normalized RBAC zero-leakage across all 17 restricted IDs, references, titles, first-sentence snippets, confidential markers, and `access_roles`.
 
 | Run Profile | Cache Mode | Total Reqs (staff / mgr / admin) | Failures | RBAC Leaks | RPS | Avg (ms) | p50 (ms) | p95 (ms) | p99 (ms) | Max (ms) | Server Peak RSS | Fixture SHA-256 Unchanged |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Run A — Uncached Stress** | Disabled (`max=0`) | **453** (`150 / 152 / 151`) | **0** | **0** | **24.17** | **24.79** | **23.0** | **50.0** | **86.0** | **167.20** | `94.01 MiB` | **`True`** |
-| **Run B — Realistic Mixed** | Bounded LRU (`max=512`) | **491** (`166 / 162 / 163`) | **0** | **0** | **26.19** | **12.41** | **10.0** | **24.0** | **58.0** | **84.14** | `93.54 MiB` | **`True`** |
+| **Run A — Uncached Stress** | Disabled (`max=0`) | **430** (`142 / 148 / 140`) | **0** | **0** | **23.00** | **29.09** | **27.0** | **60.0** | **91.0** | **107.84** | `93.91 MiB` | **`True`** |
+| **Run B — Realistic Mixed** | Bounded LRU (`max=512`) | **504** (`164 / 175 / 165`) | **0** | **0** | **27.18** | **13.44** | **10.0** | **27.0** | **72.0** | **88.63** | `93.79 MiB` | **`True`** |
 
 #### Per-Endpoint Breakdown — Run A (Uncached, `max_cache_entries=0`, 20s)
 
 | Endpoint & Role | Requests | Failures | Avg (ms) | p50 (ms) | p95 (ms) | Max (ms) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `POST /query [staff]` | 92 | 0 | 32.05 | 25.0 | 69.0 | 109.09 |
-| `POST /query [manager]` | 84 | 0 | 31.07 | 26.0 | 59.0 | 86.29 |
-| `POST /query [admin]` | 92 | 0 | 31.92 | 27.0 | 53.0 | 167.20 |
-| `GET /documents/{id} [authorized:staff/mgr/admin]` | 70 | 0 | 13.86–15.81 | 12.0–14.0 | 22.0–39.0 | 39.14 |
-| `GET /documents/{id} [denied-404:staff/mgr]` | 45 | 0 | 13.69–15.21 | 12.0–13.0 | 24.0–29.0 | 29.03 |
-| `POST /reviews [manager/admin]` | 24 | 0 | 13.05–13.51 | 13.0 | 13.0–20.0 | 26.98 |
-| `GET /reviews/audit [manager/admin]` | 33 | 0 | 17.04–19.98 | 16.0–18.0 | 26.0–47.0 | 47.09 |
-| `GET /reviews/audit [denied-403:staff]` | 13 | 0 | 10.27 | 7.0 | 23.0 | 23.32 |
+| `POST /query [staff]` | 86 | 0 | 35.63 | 30.0 | 64.0 | 97.11 |
+| `POST /query [manager]` | 74 | 0 | 33.50 | 29.0 | 67.0 | 94.91 |
+| `POST /query [admin]` | 85 | 0 | 37.81 | 34.0 | 65.0 | 107.84 |
+| `GET /documents/{id} [authorized:staff/mgr/admin]` | 68 | 0 | 21.40–28.47 | 17.0–32.0 | 50.0–60.0 | 106.70 |
+| `GET /documents/{id} [denied-404:staff/mgr]` | 29 | 0 | 18.12–19.25 | 13.0–14.0 | 44.0–90.0 | 90.58 |
+| `POST /reviews [manager/admin]` | 27 | 0 | 19.03–24.07 | 15.0–20.0 | 45.0–61.0 | 61.89 |
+| `POST /reviews [denied-403:staff / denied-404:mgr]` | 30 | 0 | 8.45–20.29 | 9.0–14.0 | 12.0–73.0 | 73.22 |
+| `GET /reviews/audit [manager/admin]` | 21 | 0 | 18.96–20.87 | 17.0–20.0 | 26.0–36.0 | 36.06 |
+| `GET /reviews/audit [denied-403:staff]` | 10 | 0 | 10.52 | 9.0 | 27.0 | 27.70 |
 
 #### Per-Endpoint Breakdown — Run B (Realistic Mixed, Bounded LRU `max=512`, 20s)
 
 | Endpoint & Role | Requests | Failures | Avg (ms) | p50 (ms) | p95 (ms) | Max (ms) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `POST /query [staff]` | 85 | 0 | 11.75 | 9.0 | 27.0 | 84.14 |
-| `POST /query [manager]` | 81 | 0 | 10.29 | 9.0 | 24.0 | 47.38 |
-| `POST /query [admin]` | 102 | 0 | 10.52 | 9.0 | 23.0 | 77.43 |
-| `GET /documents/{id} [authorized:staff/mgr/admin]` | 89 | 0 | 14.64–15.42 | 12.0–14.0 | 23.0–31.0 | 79.81 |
-| `GET /documents/{id} [denied-404:staff/mgr]` | 60 | 0 | 11.54–13.02 | 11.0–12.0 | 18.0–19.0 | 23.46 |
-| `POST /reviews [manager/admin]` | 34 | 0 | 12.83–18.18 | 12.0–15.0 | 23.0–68.0 | 68.99 |
-| `GET /reviews/audit [manager/admin]` | 26 | 0 | 16.63–17.94 | 16.0–18.0 | 22.0–28.0 | 28.45 |
-| `GET /reviews/audit [denied-403:staff]` | 14 | 0 | 8.97 | 9.0 | 13.0 | 13.75 |
+| `POST /query [staff]` | 84 | 0 | 13.08 | 9.0 | 30.0 | 88.63 |
+| `POST /query [manager]` | 93 | 0 | 10.99 | 8.0 | 27.0 | 80.02 |
+| `POST /query [admin]` | 107 | 0 | 11.04 | 9.0 | 18.0 | 80.96 |
+| `GET /documents/{id} [authorized:staff/mgr/admin]` | 89 | 0 | 15.37–17.16 | 15.0–16.0 | 21.0–29.0 | 75.71 |
+| `GET /documents/{id} [denied-404:staff/mgr]` | 34 | 0 | 14.52–14.82 | 13.0 | 21.0–25.0 | 25.36 |
+| `POST /reviews [manager/admin]` | 29 | 0 | 14.97–17.51 | 13.0–17.0 | 35.0–43.0 | 43.16 |
+| `POST /reviews [denied-403:staff / denied-404:mgr]` | 28 | 0 | 9.26–12.41 | 9.0–12.0 | 13.0–14.0 | 14.89 |
+| `GET /reviews/audit [manager/admin]` | 28 | 0 | 22.71–23.35 | 20.0–23.0 | 39.0–46.0 | 46.52 |
+| `GET /reviews/audit [denied-403:staff]` | 12 | 0 | 8.40 | 9.0 | 10.0 | 10.51 |
 
 ### 3.2 Live PostgreSQL/`pgvector` 3-Concurrent-Session RBAC Search
 
-Three simultaneous least-privilege `cavt_app` (`NOSUPERUSER`, `SELECT`-only) sessions (`staff`, `manager`, `admin`) synchronized behind a barrier executing `WHERE access_roles && %s::text[] ORDER BY embedding <=> %s::vector LIMIT 5` over the 108-chunk `vector(768)` index (`150` queries total = `50` per user):
+Three simultaneous least-privilege `cavt_app` (`NOSUPERUSER`, `SELECT`-only) sessions (`staff`, `manager`, `admin`) synchronized behind a barrier executing `WHERE access_roles && %s::text[] ORDER BY embedding <=> %s::vector LIMIT 5` over the 108-chunk `vector(768)` index (`150` queries total = `50` per user), followed by explicit positive/negative role-divergence probes (`FALCON-900` / `DOC-005`, `AUDIT-X7` / `DOC-006`):
 
 | Metric | Observed Value |
 | --- | --- |
 | **Concurrent DB Sessions** | **3** (`staff`, `manager`, `admin` via `cavt_app`) |
-| **Total Queries** | **150** in `0.166 s` |
-| **Throughput** | **903.82 QPS** |
-| **Latency (avg / p50 / p95 / p99 / max)** | **2.66 ms** / **2.76 ms** / **3.81 ms** / **4.71 ms** / **7.26 ms** |
-| **RBAC Row Violations** | **0** |
+| **Total Queries / Rows Returned** | **150** queries (`750` rows, `min = 5` rows/query) in `0.172 s` |
+| **Throughput** | **870.67 QPS** |
+| **Latency (avg / p50 / p95 / p99 / max)** | **2.81 ms** / **2.95 ms** / **4.14 ms** / **6.58 ms** / **8.25 ms** |
+| **RBAC Row Violations / Role Divergence** | **0 violations** · **`rbac_divergence_verified = True`** |
 
 ---
 
@@ -132,10 +134,10 @@ Three simultaneous least-privilege `cavt_app` (`NOSUPERUSER`, `SELECT`-only) ses
 ## 5. Reproducing T6 Locally
 
 ```sh
-# 1. Automated T6 verification tests (runs inside `make check`, ~11s)
+# 1. Automated T6 verification tests (runs inside `make check`, 11 tests, ~16s)
 .venv/bin/python -m pytest -v tests/load/test_t6_capacity.py
 
-# 2. Full T6 capacity benchmark report (hardware, 108-doc corpus, PDF/OCR, pgvector, 2× Locust runs)
+# 2. Full T6 capacity benchmark report (emits valid JSON on stdout; exits non-zero on any leak/failure)
 .venv/bin/python -m tests.load.benchmark --duration 20 --pg-queries 50
 
 # 3. Full repository check and live smoke test
