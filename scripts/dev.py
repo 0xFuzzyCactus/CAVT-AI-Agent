@@ -120,6 +120,29 @@ def ports(smoke: bool, settings: dict) -> tuple[str, str]:
         return str(api.getsockname()[1]), str(ui.getsockname()[1])
 
 
+def verify_smoke_endpoints(api_url: str) -> None:
+    """Verify liveness, readiness, and fail-closed RBAC boundaries on a booted stack."""
+    with httpx.Client(timeout=5, trust_env=False) as client:
+        health_res = client.get(f"{api_url}/health")
+        if health_res.status_code != 200 or health_res.json().get("status") != "ok":
+            raise SystemExit(f"Unexpected /health response: {health_res.status_code}")
+
+        query_res = client.post(
+            f"{api_url}/query",
+            json={"query": "ما أحدث إجراء مشتريات معتمد؟", "language": "ar"},
+        )
+        if query_res.status_code != 401:
+            raise SystemExit(
+                f"Expected 401 for unauthenticated /query, got {query_res.status_code}"
+            )
+
+        doc_res = client.get(f"{api_url}/documents/DOC-001")
+        if doc_res.status_code != 401:
+            raise SystemExit(
+                f"Expected 401 for unauthenticated /documents/DOC-001, got {doc_res.status_code}"
+            )
+
+
 def run(smoke: bool) -> None:
     settings = dotenv_values(ROOT / ".env")
     password = settings.get("CAVT_DB_PASSWORD")
@@ -161,6 +184,7 @@ def run(smoke: bool) -> None:
         wait_for(ui, f"{ui_url}/_stcore/health")
         print(f"UI {ui_url}  |  API {api_url}/docs  |  Dependencies {api_url}/ready", flush=True)
         if smoke:
+            verify_smoke_endpoints(api_url)
             print("Smoke check passed. Stopping temporary services.", flush=True)
             return
         print("Press Ctrl+C to stop.", flush=True)

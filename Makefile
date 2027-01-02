@@ -5,7 +5,7 @@ export UV_CACHE_DIR := $(CURDIR)/.tools/cache
 export UV_PYTHON_INSTALL_DIR := $(CURDIR)/.tools/python
 COMPOSE ?= docker compose
 
-.PHONY: setup dev check test smoke lock up down
+.PHONY: setup dev check hygiene test smoke lock up down
 
 setup: $(UV)
 	$(UV) sync --locked --group native --managed-python
@@ -19,9 +19,13 @@ $(UV):
 dev:
 	$(VENV_PY) -m scripts.dev
 
+hygiene:
+	$(VENV_PY) scripts/check_repo_hygiene.py
+
 check:
 	$(UV) lock --check
 	$(UV) export --locked --no-dev --no-hashes --no-header --no-annotate | diff -u requirements.txt -
+	$(VENV_PY) scripts/check_repo_hygiene.py
 	.venv/bin/ruff check src tests scripts
 	.venv/bin/ruff format --check src tests scripts
 	$(MAKE) test

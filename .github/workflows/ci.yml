@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - name: Install the locked environment
         run: make setup
-      - name: Check lock, format, lint and tests
+      - name: Check lock, repo hygiene, format, lint and tests
         run: make check
       - name: Start and stop a temporary native stack
         run: make smoke
@@ -26,7 +26,13 @@ jobs:
         run: |
           docker compose config --quiet
           make up
+          curl --fail --silent --show-error http://127.0.0.1:8000/health
           curl --fail --silent --show-error http://127.0.0.1:8000/ready
+          curl --fail --silent --show-error http://127.0.0.1:8000/docs > /dev/null
+          status=$(curl -s -o /dev/null -w "%{http_code}" -X POST http://127.0.0.1:8000/query \
+            -H "Content-Type: application/json" \
+            -d '{"query":"test","language":"en"}')
+          test "$status" = "401"
           curl --fail --silent --show-error http://127.0.0.1:8501/_stcore/health
       - name: Stop test containers
         if: always()
