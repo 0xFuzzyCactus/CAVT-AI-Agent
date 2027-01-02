@@ -21,6 +21,14 @@ services:
     environment:
       PGHOST: db
       PGPASSWORD: ${CAVT_DB_PASSWORD:?Generate a local app password}
+      CAVT_CORPUS_FILE: ${CAVT_CORPUS_FILE:-mvp_corpus.json}
+      CAVT_DEMO_STAFF_TOKEN: ${CAVT_DEMO_STAFF_TOKEN:-}
+      CAVT_DEMO_MANAGER_TOKEN: ${CAVT_DEMO_MANAGER_TOKEN:-}
+      CAVT_DEMO_ADMIN_TOKEN: ${CAVT_DEMO_ADMIN_TOKEN:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_LLM_MODEL: ${GEMINI_LLM_MODEL:-gemini-helium}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-768}
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     depends_on:

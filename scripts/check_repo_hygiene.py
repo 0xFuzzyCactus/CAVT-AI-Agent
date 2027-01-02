@@ -43,7 +43,16 @@ SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("aws_access_key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
 )
 
-ENV_PLACEHOLDER_KEYS = frozenset({"POSTGRES_PASSWORD", "CAVT_DB_PASSWORD", "GEMINI_API_KEY"})
+ENV_PLACEHOLDER_KEYS = frozenset(
+    {
+        "POSTGRES_PASSWORD",
+        "CAVT_DB_PASSWORD",
+        "CAVT_DEMO_STAFF_TOKEN",
+        "CAVT_DEMO_MANAGER_TOKEN",
+        "CAVT_DEMO_ADMIN_TOKEN",
+        "GEMINI_API_KEY",
+    }
+)
 
 
 def check_forbidden_path(rel_path: str) -> str | None:

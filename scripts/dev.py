@@ -16,7 +16,7 @@ from tempfile import TemporaryDirectory
 import httpx
 from dotenv import dotenv_values
 
-from scripts.setup_env import ROOT
+from scripts.setup_env import DEMO_TOKEN_KEYS, ROOT, ensure_demo_tokens
 
 HOST = "127.0.0.1"
 
@@ -143,7 +143,30 @@ def verify_smoke_endpoints(api_url: str) -> None:
             )
 
 
+def _build_api_environment(settings: dict[str, str | None], data: Path) -> dict[str, str]:
+    """Assemble safe loopback runtime environment variables for FastAPI."""
+    env: dict[str, str] = {
+        "PGHOST": str(data),
+        "TESSDATA_PREFIX": str(ROOT / ".local/tessdata"),
+        "CAVT_CORPUS_FILE": (settings.get("CAVT_CORPUS_FILE") or "mvp_corpus.json").strip()
+        or "mvp_corpus.json",
+    }
+    for key in (
+        *DEMO_TOKEN_KEYS,
+        "GEMINI_API_KEY",
+        "GEMINI_LLM_MODEL",
+        "GEMINI_EMBEDDING_MODEL",
+        "EMBEDDING_DIMENSIONS",
+    ):
+        value = (settings.get(key) or os.environ.get(key) or "").strip()
+        if value:
+            env[key] = value
+    return env
+
+
 def run(smoke: bool) -> None:
+    if not smoke:
+        ensure_demo_tokens(ROOT / ".env")
     settings = dotenv_values(ROOT / ".env")
     password = settings.get("CAVT_DB_PASSWORD")
     if not password:
@@ -156,6 +179,10 @@ def run(smoke: bool) -> None:
         if smoke:
             data = Path(stack.enter_context(TemporaryDirectory(prefix="cavt-"))) / "db"
         stack.enter_context(postgres(data, password))
+        api_env = _build_api_environment(settings, data)
+        if smoke:
+            # Never leak local Gemini keys or demo tokens during automated smoke probes.
+            api_env.pop("GEMINI_API_KEY", None)
         api = stack.enter_context(
             service(
                 "uvicorn",
@@ -164,8 +191,7 @@ def run(smoke: bool) -> None:
                 HOST,
                 "--port",
                 api_port,
-                PGHOST=str(data),
-                TESSDATA_PREFIX=str(ROOT / ".local/tessdata"),
+                **api_env,
             )
         )
         wait_for(api, f"{api_url}/ready")
@@ -187,6 +213,16 @@ def run(smoke: bool) -> None:
             verify_smoke_endpoints(api_url)
             print("Smoke check passed. Stopping temporary services.", flush=True)
             return
+        agent_mode = (
+            "Live Gemini (DocumentationAgent)"
+            if api_env.get("GEMINI_API_KEY")
+            else "Offline Deterministic RBAC Fallback (set GEMINI_API_KEY in .env for live Gemini)"
+        )
+        print(f"Corpus: {api_env['CAVT_CORPUS_FILE']}  |  Query Mode: {agent_mode}", flush=True)
+        print("Local Demo Session Tokens (paste into Streamlit -> Session Token):", flush=True)
+        print(f"  staff.demo   : {api_env.get('CAVT_DEMO_STAFF_TOKEN', '<random>')}", flush=True)
+        print(f"  manager.demo : {api_env.get('CAVT_DEMO_MANAGER_TOKEN', '<random>')}", flush=True)
+        print(f"  admin.demo   : {api_env.get('CAVT_DEMO_ADMIN_TOKEN', '<random>')}", flush=True)
         print("Press Ctrl+C to stop.", flush=True)
         while api.poll() is None and ui.poll() is None:
             time.sleep(0.5)

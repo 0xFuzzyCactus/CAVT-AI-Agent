@@ -31,7 +31,11 @@ from src.api.schemas import (
     ReviewDecisionRequest,
     SourceDocumentResponse,
 )
+from src.connectors.diwan import DiwanReadOnlyConnector
+from src.connectors.shared_folders import SharedFoldersReadOnlyConnector
 from src.ingestion.ocr import languages_available
+
+DEFAULT_LIVE_CORPUS_FILE = "mvp_corpus.json"
 
 
 def vector_ready() -> bool:
@@ -123,7 +127,20 @@ def create_app(
         application.state.session_store = session_store
         application.state.demo_tokens = {}
 
-    application.state.repository = repository if repository is not None else AuthorizedRepository()
+    if repository is not None:
+        application.state.repository = repository
+    else:
+        corpus_file = (
+            os.environ.get("CAVT_CORPUS_FILE", DEFAULT_LIVE_CORPUS_FILE).strip()
+            or DEFAULT_LIVE_CORPUS_FILE
+        )
+        application.state.repository = AuthorizedRepository(
+            connectors=(
+                DiwanReadOnlyConnector(filename=corpus_file),
+                SharedFoldersReadOnlyConnector(filename=corpus_file),
+            ),
+            enable_live_agent=True,
+        )
     application.state.review_service = (
         review_service if review_service is not None else ReviewService()
     )
