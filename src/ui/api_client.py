@@ -251,7 +251,7 @@ def submit_query(
     try:
         post_kwargs: dict[str, Any] = {
             "json": request_payload,
-            "timeout": 15,
+            "timeout": 60,
             "trust_env": False,
         }
         if headers:
