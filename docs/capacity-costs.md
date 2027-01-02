@@ -18,18 +18,18 @@
 
 | Resource | Classification | Value | Operational Notes |
 | :--- | :---: | :--- | :--- |
-| **CPU** | `OBSERVED` | `12th Gen Intel(R) Core(TM) i3-1215U` (6 physical cores / **8 logical CPUs**) | Handled Uvicorn API, Locust load driver, PostgreSQL 16/`pgvector`, and CPU Tesseract OCR concurrently. |
+| **CPU** | `OBSERVED` | `12th Gen Intel(R) Core(TM) i3-1215U` (6 physical cores / **8 logical CPUs**) | Handled Uvicorn API, Locust load driver, PostgreSQL 16.2/`pgvector`, and CPU Tesseract OCR concurrently. |
 | **RAM** | `OBSERVED` | **7.47 GiB** total host RAM | FastAPI + Uvicorn server Peak RSS observed at **`93.91 MiB`** (uncached) / **`93.79 MiB`** (bounded LRU `max=512`). |
 | **GPU** | `OBSERVED` | **None (CPU-only — not used for MVP)** | Zero GPU/VRAM required because LLM generation (`gemini-helium`) and embeddings (`gemini-embedding-001`) execute via API and local OCR uses CPU `Tesseract tessdata_fast`. |
 | **Storage / Disk** | `OBSERVED` | **463.2 GiB** NVMe SSD (**376.6 GiB** free) | Total MVP PostgreSQL DB is `8.09 MiB` + `5.29 MiB` local Tesseract models. |
-| **OS & Runtime** | `OBSERVED` | `Linux 7.2.15-300.fc45.x86_64` (`x86_64`), Python `3.12.16` | FastAPI `0.168.5`, Uvicorn `0.58.0`, PostgreSQL `16` + `pgvector` (`pgserver`), Locust `2.48.0`. |
+| **OS & Runtime** | `OBSERVED` | `Linux 7.2.15-300.fc45.x86_64` (`x86_64`), Python `3.12.16` | FastAPI `0.168.5`, Uvicorn `0.58.0`, PostgreSQL `16.2` + `pgvector` server extension `0.6.2` (`pgserver==0.1.4`), `pgvector==0.5.1` Python client, Locust `2.48.0`. |
 
 ### 1.2 Target Deployment Compute Tiers (`ESTIMATED`)
 
 | Tier & Target Workload | Classification | vCPU | RAM | Disk (SSD) | GPU | Deployment Shape |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **Tier 1 · CAVT Pilot** (`3–10` concurrent users, `<= 5,000` docs / `20,000` chunks) | `ESTIMATED` | 2–4 vCPU | 4–8 GiB | 50 GB NVMe | None (API) | Single hardened Linux VM running Docker Compose (`api`, `ui`, `db`) + off-host encrypted backups. |
-| **Tier 2 · Departmental Production** (`10–25` concurrent users, `<= 25,000` docs / `100,000` chunks) | `ESTIMATED` | 4 vCPU app + 4 vCPU DB | 8 GiB app + 8–16 GiB DB | 150 GB SSD | None (Vertex AI / API) | Multi-worker FastAPI + Streamlit + Redis cache + managed PostgreSQL 16/`pgvector` with PITR WAL + background OCR worker. |
+| **Tier 2 · Departmental Production** (`10–25` concurrent users, `<= 25,000` docs / `100,000` chunks) | `ESTIMATED` | 4 vCPU app + 4 vCPU DB | 8 GiB app + 8–16 GiB DB | 150 GB SSD | None (Vertex AI / API) | Multi-worker FastAPI + Streamlit + Redis cache + managed PostgreSQL 16+/`pgvector >= 0.8` with PITR WAL + background OCR worker. |
 | **Tier 3 · On-Premise Self-Hosted Alternative** *(only if CAVT InfoSec forbids external LLM APIs)* | `ESTIMATED` | 8–16 vCPU | 32–64 GiB | 300+ GB NVMe | 1–2× 24–48 GB VRAM (e.g., L4/L40S) | Same application/DB stack with `LLMProvider`/`EmbeddingProvider` pointed at local vLLM/TGI open-weight models. |
 
 ---
@@ -59,7 +59,8 @@ All observed capacity measurements below were captured on clean commit [`4cda4c0
 | `GET /documents/{id}` (denied existence-masked `404`) | `13.0–14.0 ms` / `44.0–90.0 ms` / `90.58 ms` | `13.0 ms` / `21.0–25.0 ms` / `25.36 ms` |
 | `POST /reviews` (authorized `manager`/`admin`) | `15.0–20.0 ms` / `45.0–61.0 ms` / `61.89 ms` | `13.0–17.0 ms` / `35.0–43.0 ms` / `43.16 ms` |
 | `POST /reviews` (denied `403` staff / `404` mgr cross-tier) | `9.0–14.0 ms` / `12.0–73.0 ms` / `73.22 ms` | `9.0–12.0 ms` / `13.0–14.0 ms` / `14.89 ms` |
-| `GET /reviews/audit` (authorized / denied `403`) | `17.0–20.0 ms` (`9.0 ms` denied) / `26.0–36.0 ms` / `36.06 ms` (`27.70 ms` denied) | `20.0–23.0 ms` (`9.0 ms` denied) / `39.0–46.0 ms` / `46.52 ms` (`10.51 ms` denied) |
+| `GET /reviews/audit` (authorized `manager`/`admin`) | `17.0–20.0 ms` / `26.0–36.0 ms` / `36.06 ms` | `20.0–23.0 ms` / `39.0–46.0 ms` / `46.52 ms` |
+| `GET /reviews/audit` (denied `403` `staff`) | `9.0 ms` / `27.0 ms` / `27.70 ms` | `9.0 ms` / `10.0 ms` / `10.51 ms` |
 
 ### 2.3 Concurrent PostgreSQL/`pgvector` RBAC Vector Search (`OBSERVED` · Commit `4cda4c0`)
 
@@ -144,7 +145,7 @@ Because CI runs without `GEMINI_API_KEY`, the live WAN inference component is se
 - **Point-in-Time Recovery (PITR, Month 4+):** Continuous PostgreSQL WAL archiving every `5–15 min` once human review audit logs migrate from in-memory `ReviewService` to append-only PostgreSQL tables.
 - **Target Recovery Objectives:**
   - **Audit Trail (`review_audit_log`, post-M4):** **RPO `<= 15 min`** (with WAL PITR; `<= 24 h` during initial daily-snapshot pilot) · **RTO `<= 1 hour`**.
-  - **Search Index (`document_chunks`):** **RTO `<= 30 min`** via snapshot restore; full zero-backup rebuild from read-only sources via `rebuild_pgvector_index` takes `0.21 s` offline for `108` chunks (`OBSERVED`) and ~`5–20 min` for `5,000` digital docs via batch `gemini-embedding-001` (`ESTIMATED`, excluding re-OCR of historical scans).
+  - **Search Index (`document_chunks`):** **RTO `<= 30 min`** via snapshot restore; full zero-backup rebuild from read-only sources via `rebuild_pgvector_index` takes `0.21 s` offline for `108` chunks (`OBSERVED`) and ~`5–20 min` for `5,000` digital docs (`20,000` chunks) via synchronous 32-chunk `embed_content` batches (`$0.15/1M` Standard rate; optional asynchronous Gemini Batch API halves embedding cost to `$0.075/1M` with up to 24-hour turnaround, `ESTIMATED`, excluding re-OCR of historical scans).
 - **Verification Drills:** Quarterly automated restore into an isolated staging PostgreSQL instance verifying: (1) `pg_restore` zero errors, (2) row counts & `CHECK (cardinality(access_roles) > 0)` intact, (3) `GET /ready` returns `200`, and (4) `tests/permissions/test_t3_permissions.py` passes `13/13` with zero leakage.
 
 ---
@@ -156,7 +157,7 @@ Because CI runs without `GEMINI_API_KEY`, the live WAN inference component is se
 1. **API & UI Stateless Scale-Out:** Moving `SessionStore` to CAVT SSO/OIDC (Month 1) and `ReviewService` to PostgreSQL (Month 4) makes FastAPI completely stateless. Scale horizontally from `1` Uvicorn worker (Pilot) to `2–4` workers per container across `2+` replicas behind a TLS reverse proxy (`Nginx` / `ALB`) health-checked on `GET /health` and `GET /ready`.
 2. **PostgreSQL & `pgvector` Indexing Stages:**
    - **`< 2,000` chunks (MVP):** Exact sequential cosine scan (`<=>`) with `GIN(access_roles)` yields `2.95 ms` p50 (`OBSERVED`) and `100%` recall.
-   - **`2,000 – 100,000` chunks (Pilot → Year 3):** Create `HNSW` index (`USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)`), enable `pgvector >= 0.8` iterative scan (`SET hnsw.iterative_scan = relaxed_order`) so strict pre-retrieval `WHERE access_roles && $roles` filters never under-return results for restrictive roles, add `GIN(to_tsvector(...))` for hybrid RRF search (Month 2), and add `PgBouncer` / `psycopg_pool` connection pooling.
+   - **`2,000 – 100,000` chunks (Pilot → Year 3):** Create `HNSW` index (`USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)`), deploy PostgreSQL 16+ with **`pgvector >= 0.8.0`** *(upgrading past native `pgserver==0.1.4`'s bundled `pgvector 0.6.2`)* so iterative scan (`SET hnsw.iterative_scan = relaxed_order`) prevents strict pre-retrieval `WHERE access_roles && $roles` filters from under-returning results for restrictive roles, add `GIN(to_tsvector(...))` for hybrid RRF search (Month 2), and add `PgBouncer` / `psycopg_pool` connection pooling.
    - **`> 100,000` chunks:** Add read replicas for query fan-out and consider partitioning by `source` or `department`.
 3. **Decoupled Asynchronous OCR & Ingestion Workers:** Because CPU Arabic Tesseract OCR takes **`0.87–1.23 s/page` (`OBSERVED`)**, ingestion runs in a separate scheduled/queued worker process (never on FastAPI worker threads). Every chunk carries a SHA-256 `content_hash`, ensuring unchanged documents are skipped with zero wasted OCR CPU or embedding tokens.
 4. **Shared Identity-Scoped Cache:** Replace per-process bounded LRU (`max=512` in [PR `#38`](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/pull/38)) with shared **Redis** keyed strictly by `(user_id, sorted_roles, permission_epoch, query_hash, language, limit)` with short TTL (`5–15 min`) and immediate epoch invalidation on SSO role change or revocation.
@@ -167,7 +168,7 @@ Because CI runs without `GEMINI_API_KEY`, the live WAN inference component is se
 | Dimension | Pilot Tier Ceiling (`Tier 1`) | Departmental Production Ceiling (`Tier 2`) | Trigger Action Upon Crossing Limit |
 | :--- | :--- | :--- | :--- |
 | **Simultaneous Active Users** | Up to **`10`** concurrent (`3` T6-verified baseline) | Up to **`25–50`** concurrent (`75–150` staff) | Add FastAPI replicas, PgBouncer, and shared Redis cache. |
-| **Indexed Corpus Size** | Up to **`5,000` docs** (`~20,000` chunks) | Up to **`25,000` docs** (`~100,000` chunks) | Enable `HNSW` + `iterative_scan` at `2,000` chunks; add DB RAM/read replica at `> 100,000` chunks. |
+| **Indexed Corpus Size** | Up to **`5,000` docs** (`~20,000` chunks) | Up to **`25,000` docs** (`~100,000` chunks) | Upgrade to `pgvector >= 0.8` + `HNSW` `iterative_scan` at `2,000` chunks; add DB RAM/read replica at `> 100,000` chunks. |
 | **Monthly Live Queries** | Up to **`5,000` queries/month** | Up to **`25,000` queries/month** | Enforce token budget alert at `80%` and rate-limit / increase API quota tier. |
 | **Arabic OCR Ingestion Rate** | ~`3,000–4,000` scanned pages/hr (`1` background core) | ~`12,000–16,000` scanned pages/hr (`4` worker cores) | Scale background OCR worker replicas or route low-quality (`< 0.65`) scans to approved Vision OCR. |
 | **Per-File PDF Security Caps** | **`25 MiB`** / **`100` pages** (`OBSERVED` hard limit in `pdf_parser.py`) | Configurable per policy (`25–50 MiB`) | Split oversized binders upstream or route to dead-letter queue for manual review. |
@@ -176,16 +177,20 @@ Because CI runs without `GEMINI_API_KEY`, the live WAN inference component is se
 
 ## 6. Models, APIs, OCR & Software Licenses Inventory
 
+All Python package licenses below were verified directly against locked `.venv` package metadata (`uv.lock` / `requirements.txt`):
+
 | Component | Version / ID | Role | License / Terms | Monthly License Fee | Privacy & Governance Notes |
 | :--- | :--- | :--- | :--- | :---: | :--- |
-| **Gemini LLM** | `gemini-helium` (`google-genai==3.12.0`) | Grounded AR/EN synthesis, conflicts, filing, follow-ups | Metered Google AI / Vertex AI Paid Tier | Usage-based (Section 7) | `store=False`, `thinking_level="low"`; Paid Tier inputs are not used to train models; MVP sends **synthetic samples only**. |
-| **Gemini Embeddings** | `gemini-embedding-001` (`768d`, L2-norm) | Cross-language AR ↔ EN retrieval vectors | Metered Paid Tier (`$0.15/1M` Std · `$0.075/1M` Batch) | Usage-based (Section 7) | Paid Tier zero training retention; replaceable via `EmbeddingProvider` protocol. |
-| **Tesseract OCR** | `tessdata_fast` (`ara` + `eng`, pinned SHA-256) | Local CPU Arabic/English scan OCR | Apache-2.0 | **`$0`** | Runs 100% locally offline; zero external document transmission. |
-| **PyMuPDF (`fitz`)** | `1.28.2` | Native PDF text extraction & page rasterization | **AGPL-3.0** *(commercial license available from Artifex)* | **`$0`** *(under AGPL compliance)* | **Legal transparency note:** Free under AGPL-3.0; if CAVT legal policy requires non-AGPL licensing for proprietary distribution, swap `pdf_parser.py` to MIT/BSD `pypdf` + `poppler`/`pdf2image` in Month 1. |
-| **PostgreSQL + `pgvector`** | `PostgreSQL 16` + `pgvector 0.5.1` | ACID metadata, fail-closed ACLs, `vector(768)` search | PostgreSQL License | **`$0`** | Open-source, self-hostable or managed cloud DB. |
-| **FastAPI / Uvicorn / Pydantic** | `0.168.5` / `0.58.0` / `2.14.4` | API gateway, OpenAPI, strict schema validation | MIT / BSD-3-Clause / MIT | **`$0`** | Permissive OSS licenses. |
-| **Streamlit / httpx / NumPy / Pillow / psycopg** | Locked in `requirements.txt` | Bilingual RTL/LTR UI, HTTP client, L2 norms, preprocessing, DB driver | Apache-2.0 / BSD-3-Clause / MIT-CMU / LGPL-3.0 | **`$0`** | Permissive/LGPL dynamic runtime licenses. |
-| **pytest / Ruff / Locust** | Dev group (`pyproject.toml`) | CI verification, linting, T6 load testing | MIT | **`$0`** | Dev/CI only; excluded from production container image. |
+| **Gemini LLM Service** | `gemini-helium` (Interactions API) | Grounded AR/EN synthesis, conflicts, filing, follow-ups | Metered Google AI / Vertex AI **Paid Tier** | Usage-based (Section 7) | `store=False`, `thinking_level="low"`. **Paid Tier** does not use inputs to improve products (Free Tier does and is **prohibited** for real CAVT data; MVP sends synthetic fixtures only). |
+| **Gemini Embeddings Service** | `gemini-embedding-001` (`768d`, L2-norm) | Cross-language AR ↔ EN retrieval vectors | Metered **Paid Tier** (`$0.15/1M` Std · `$0.075/1M` Batch) | Usage-based (Section 7) | Paid Tier zero training use; swappable behind `EmbeddingProvider` protocol. |
+| **Google GenAI Python SDK** | `google-genai==3.12.0` | Official API client SDK | **Apache-2.0** | **`$0`** | Open-source client library; zero network calls on import. |
+| **Tesseract OCR** | `tessdata_fast` (`ara` + `eng`, pinned SHA-256) | Local CPU Arabic/English scan OCR | **Apache-2.0** | **`$0`** | Runs 100% locally offline; zero external document transmission. |
+| **PyMuPDF (`fitz`)** | `1.28.2` | Native PDF text extraction & page rasterization | **AGPL-3.0** *(or Artifex commercial license)* | **`$0`** *(under AGPL compliance)* | **Legal transparency note:** Free under AGPL-3.0; if CAVT legal policy requires non-AGPL licensing for proprietary distribution, swap `pdf_parser.py` to MIT/BSD `pypdf` + `poppler`/`pdf2image` in Month 1. |
+| **PostgreSQL + `pgvector` Extension** | `PostgreSQL 16` (`16.2` in `pgserver`) + `pgvector` server extension (`0.6.2` in `pgserver`; `>= 0.8` in prod) | ACID metadata, fail-closed ACLs, `vector(768)` search | **PostgreSQL License** | **`$0`** | Open-source database & extension; self-hostable or managed cloud DB. |
+| **`pgvector` Python Client & `pgserver`** | `pgvector==0.5.1` · `pgserver==0.1.4` *(native dev/CI only)* | Python vector adapter · local embedded PostgreSQL wrapper | **MIT** (`pgvector`) · **Apache-2.0** (`pgserver`) | **`$0`** | `pgserver` is used only in local `make dev`/`make smoke` (excluded from Docker production image). |
+| **FastAPI / Uvicorn / Pydantic** | `0.168.5` / `0.58.0` / `2.14.4` | API gateway, OpenAPI, strict schema validation | **MIT** / **BSD-3-Clause** / **MIT** | **`$0`** | Permissive OSS licenses. |
+| **Streamlit / httpx / NumPy / Pillow / psycopg** | `1.69.0` / `0.29.0` / `2.5.5` / `13.0.0` / `3.3.11` | Bilingual RTL/LTR UI, HTTP client, L2 norms, preprocessing, DB driver | **Apache-2.0** / **BSD-3-Clause** / **BSD-3-Clause** / **MIT-CMU** / **LGPL-3.0-only** | **`$0`** | Permissive + dynamically linked LGPL-3.0 database driver (`psycopg` + `psycopg-binary`). |
+| **pytest / Ruff / Locust / python-dotenv** | `9.2.0` / `0.17.8` / `2.48.0` / `1.2.5` (dev group) | CI verification, linting, T6 load testing, local `.env` loading | **MIT** / **MIT** / **MIT** / **BSD-3-Clause** | **`$0`** | Dev/CI only; excluded from production container image. |
 
 ---
 
@@ -199,32 +204,33 @@ Because CI runs without `GEMINI_API_KEY`, the live WAN inference component is se
 | **Live Monthly Queries** | **`3,000` queries/month** (`~150/workday`) | **`15,000` queries/month** (`~750/workday`) | `ASSUMPTION` |
 | **Tokens per Live Query** | `2,200` input + `600` billed output/thinking tokens | `2,200` input + `600` billed output/thinking tokens | `ASSUMPTION` (`top_k=5`, `thinking_level="low"`, structured JSON) |
 | **Monthly LLM Token Volume** | **`6.60M` input** + **`1.80M` output** | **`33.00M` input** + **`9.00M` output** | Calculated (`0%` cache discount — conservative upper bound; `~20%` cache hit saves ~`20%`) |
-| **Monthly Embedding Token Volume** | `0.55M` tokens (`0.15M` query + `0.40M` new docs) | `1.75M` tokens (`0.75M` query + `1.00M` new docs) | `ASSUMPTION` (`~50` tok/query; incremental `content_hash` skips unchanged docs) |
-| **Embedding Unit Rate (`gemini-embedding-001`)** | `$0.15 / 1M` input tokens (Standard Paid Tier; `$0.075` Batch) | Same | Published Google Gemini API Paid Tier rate |
-| **LLM Unit Rate Planning Band (`gemini-helium`)** | **Low (Flash-class):** `$0.30` in / `$2.50` out · **Base:** `$0.50` in / `$3.00` out · **High (Pro-class ceiling):** `$1.25` in / `$10.00` out (per 1M tokens) | Same | **`ESTIMATED` planning band** — verify final Vertex AI / Google AI Studio contract rate card before production procurement |
-| **Monthly Scanned Arabic Pages (OCR)** | `~1,000` pages/mo local CPU (`~200` degraded `< 0.65`) | `~10,000` pages/mo local CPU (`~2,000` degraded `< 0.65`) | `ASSUMPTION` (optional cloud Vision OCR modeled at `~$1.50 / 1,000` pages for degraded subset only) |
+| **Average Indexed Document Length** | **`800` tokens/doc** (`4` chunks × `~200` tokens/chunk) | **`800` tokens/doc** (`4` chunks × `~200` tokens/chunk) | `ASSUMPTION` (matches Section 3.2 `4` chunks/doc sizing model) |
+| **Monthly Embedding Token Volume** | `0.55M` tokens (`0.15M` query tokens + `0.40M` new-doc tokens ≈ `500` new docs/mo) | `1.75M` tokens (`0.75M` query tokens + `1.00M` new-doc tokens ≈ `1,250` new docs/mo) | `ASSUMPTION` (`~50` tok/query; incremental `content_hash` skips unchanged docs) |
+| **Embedding Unit Rate (`gemini-embedding-001`)** | **`$0.15 / 1M`** input tokens (Standard Paid Tier; `$0.075` Batch API) | Same | Published Google Gemini Developer API Paid Tier rate |
+| **LLM Unit Rate Planning Band (`gemini-helium`)** | **Low (`gemini-3.5-flash-lite` Std):** `$0.30` in / `$2.50` out · **Base (`gemini-3.8-flash` / `gemini-4-hydrogen` Std):** **`$1.50` in / `$7.50` out** · **High (`gemini-4-neon` Std ceiling):** `$3.00` in / `$15.00` out (per 1M tokens) | Same | **`ESTIMATED` planning band anchored to published Gemini Developer API Paid Tier rates** *(effective Jan 2027; `gemini-helium` itself has no public price card — confirm exact Vertex AI / Google AI contract rate before procurement; Flex tier is 50% lower for non-interactive jobs)* |
+| **Monthly Scanned Arabic Pages (OCR)** | `~1,000` pages/mo local CPU (`~200` degraded at 20%; `500` degraded High stress case) | `~10,000` pages/mo local CPU (`~2,000` degraded at 20%; `5,000` degraded High stress case) | `ASSUMPTION` (optional cloud Vision OCR modeled at `~$1.50 / 1,000` pages for degraded `< 0.65` subset only) |
 
 ### 7.2 Monthly Operating Costs — Separated by Category (`ESTIMATED`, USD / Month)
 
 | Cost Category | Line Item | Pilot Tier (`3,000` q/mo) Low / **Base** / High | Dept. Production (`15,000` q/mo) Low / **Base** / High | Cost Drivers & Assumptions |
 | :--- | :--- | :---: | :---: | :--- |
-| **1. Hosting & Infrastructure** | Compute VM / Containers (`api` + `ui` + `db` or managed PostgreSQL) | `$25.00` / **`$40.00`** / `$55.00` | `$110.00` / **`$160.00`** / `$220.00` | Pilot: 1× CPU VM (2–4 vCPU, 4–8 GiB RAM, 50 GB SSD). Prod: 4 vCPU app + managed PG `pgvector` (4 vCPU, 8–16 GiB, 150 GB SSD). |
+| **1. Hosting & Infrastructure** | Compute VM / Containers (`api` + `ui` + `db` or managed PostgreSQL) | `$25.00` / **`$40.00`** / `$55.00` | `$110.00` / **`$160.00`** / `$220.00` | Pilot: 1× CPU VM (2–4 vCPU, 4–8 GiB RAM, 50 GB SSD). Prod: 4 vCPU app + managed PG `pgvector >= 0.8` (4 vCPU, 8–16 GiB, 150 GB SSD). |
 | | Off-host Encrypted Backups, TLS & Observability | `$2.00` / **`$3.00`** / `$5.00` | `$15.00` / **`$25.00`** / `$35.00` | Daily encrypted `pg_dump` + WAL PITR object storage + metrics/alerting. |
 | | *Subtotal — Hosting* | *`$27.00` / **`$43.00`** / `$60.00`* | *`$125.00` / **`$185.00`** / `$255.00`* | *Fixed monthly infrastructure baseline.* |
-| **2. AI Models & APIs** | LLM Generation (`gemini-helium`, `thinking_level="low"`, `store=False`) | `$6.48` / **`$8.70`** / `$26.25` | `$32.40` / **`$43.50`** / `$131.25` | Pilot: `6.60M` in + `1.80M` out. Prod: `33.00M` in + `9.00M` out across Low / Base / High rate band. |
-| | Embeddings (`gemini-embedding-001`, 768d, `$0.15/1M` Std) | `$0.08` / **`$0.08`** / `$0.08` | `$0.26` / **`$0.26`** / `$0.26` | Pilot: `0.55M` tok/mo. Prod: `1.75M` tok/mo. *(One-time backfill: `5,000` docs = `$0.60` Std / `$0.30` Batch; `25,000` docs = `$3.00` Std / `$1.50` Batch.)* |
-| | *Subtotal — Models & APIs* | *`$6.56` / **`$8.78`** / `$26.33`* | *`$32.66` / **`$43.76`** / `$131.51`* | *Scales linearly with query volume; `20%` cache hit reduces spend ~`20%`.* |
+| **2. AI Models & APIs** | LLM Generation (`gemini-helium`, `thinking_level="low"`, `store=False`) | `$6.48` / **`$23.40`** / `$46.80` | `$32.40` / **`$117.00`** / `$234.00` | Pilot: `6.60M` in + `1.80M` out. Prod: `33.00M` in + `9.00M` out across Low (`$0.30/$2.50`) / Base (`$1.50/$7.50`) / High (`$3.00/$15.00`). |
+| | Embeddings (`gemini-embedding-001`, 768d, `$0.15/1M` Std) | `$0.08` / **`$0.08`** / `$0.08` | `$0.26` / **`$0.26`** / `$0.26` | Pilot: `0.55M` tok/mo. Prod: `1.75M` tok/mo. *(One-time backfill @ `800 tok/doc`: `5,000` docs = `4.0M` tok → `$0.60` Std / `$0.30` Batch; `25,000` docs = `20.0M` tok → `$3.00` Std / `$1.50` Batch.)* |
+| | *Subtotal — Models & APIs* | *`$6.56` / **`$23.48`** / `$46.88`* | *`$32.66` / **`$117.26`** / `$234.26`* | *Scales linearly with query volume; `20%` cache hit reduces spend ~`20%`.* |
 | **3. OCR Processing** | Local CPU `Tesseract tessdata_fast (ara+eng)` | **`$0.00`** | **`$0.00`** | Included on host CPU (`0.87–1.23 s/page` observed). |
-| | Optional Cloud Vision OCR (degraded `< 0.65` Arabic scans only) | `$0.00` / **`$0.00`** / `$1.00` | `$0.00` / **`$3.00`** / `$3.00` | Optional Month 2 upgrade for the ~`20%` degraded scan subset (`~$1.50 / 1,000` pages; Pilot `200` pages = `$0.30` modeled with a `$1.00` High ceiling buffer). |
-| | *Subtotal — OCR* | *`$0.00` / **`$0.00`** / `$1.00`* | *`$0.00` / **`$3.00`** / `$3.00`* | *Default MVP & Pilot OCR spend is `$0`.* |
+| | Optional Cloud Vision OCR (degraded `< 0.65` Arabic scans only) | `$0.00` / **`$0.00`** / `$0.75` | `$0.00` / **`$3.00`** / `$7.50` | Optional Month 2 upgrade @ `~$1.50 / 1,000` pages: Pilot Base stays `$0` local CPU (High `$0.75` = `500` degraded pages stress case; `200` pages = `$0.30`); Prod Base `$3.00` (`2,000` degraded pages), High `$7.50` (`5,000` degraded pages). |
+| | *Subtotal — OCR* | *`$0.00` / **`$0.00`** / `$0.75`* | *`$0.00` / **`$3.00`** / `$7.50`* | *Default MVP & Pilot OCR spend is `$0`.* |
 | **4. Software Licenses** | Python, FastAPI, Streamlit, PostgreSQL 16, `pgvector`, Tesseract, Locust | **`$0.00`** | **`$0.00`** | 100% open-source core stack *(review `PyMuPDF` AGPL-3.0 note in Section 6)*. |
-| **TOTAL MONTHLY OPERATING COST** | **All Categories Combined (`ESTIMATED`)** | **`$33.56` / `$51.78` / `$87.33`** | **`$157.66` / `$231.76` / `$389.51`** | **Effective unit cost (Base): `~$0.017 / query` (Pilot) · `~$0.015 / query` (Production)** |
+| **TOTAL MONTHLY OPERATING COST** | **All Categories Combined (`ESTIMATED`)** | **`$33.56` / `$66.48` / `$107.63`** | **`$157.66` / `$305.26` / `$496.76`** | **Effective unit cost (Base): `~$0.022 / query` (Pilot) · `~$0.020 / query` (Production)** |
 
 ### 7.3 Alternative Cost Comparison: On-Premise Self-Hosted GPU (`ESTIMATED`)
 
 If CAVT InfoSec policy mandates **zero external inference** (disallowing even private Vertex AI endpoints), the modular `EmbeddingProvider` and `LLMProvider` interfaces allow switching to self-hosted open-weight Arabic/English models (e.g., Gemma / Qwen + BGE-M3):
 
-- **Cloud Dedicated GPU VM (`1×` NVIDIA L4 / L40S, 24–48 GB VRAM, 24/7):** **`$450–$900 / month`** (`~8–17×` higher than the `$51.78/mo` Pilot API Base) because fixed GPU reservation costs dominate at `3,000–15,000` queries/month.
+- **Cloud Dedicated GPU VM (`1×` NVIDIA L4 / L40S, 24–48 GB VRAM, 24/7):** **`$450–$900 / month`** (`~7–14×` higher than the `$66.48/mo` Pilot API Base) because fixed GPU reservation costs dominate at `3,000–15,000` queries/month.
 - **Institutional On-Premise GPU Server (CapEx):** **`$4,000–$10,000` one-time hardware** (~`$111–$278 / month` amortized over 36 months) plus power, cooling, and IT maintenance — financially compelling only at high query volumes (`> 50,000` queries/month) or strict air-gapped residency mandates.
 
 ### 7.4 Built-In Cost Governance Guardrails
