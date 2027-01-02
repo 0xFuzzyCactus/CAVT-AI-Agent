@@ -261,6 +261,47 @@ def test_t1_empty_authorized_evidence_returns_safe_insufficient_message() -> Non
     assert result.response.warnings
 
 
+def test_t1_abstention_does_not_leak_unrelated_version_warnings() -> None:
+    """When the LLM abstains (insufficient_evidence=True), suppress unrelated draft warnings."""
+
+    class AbstainingLLM:
+        @property
+        def model_name(self) -> str:
+            return "fake-abstaining-llm"
+
+        def generate_grounded_answer(
+            self,
+            *,
+            query: str,
+            response_language: str,
+            evidence: list[AuthorizedEvidence],
+            versioning: object,
+        ) -> GroundedLLMOutput:
+            return GroundedLLMOutput(
+                answer="الأدلة المتوفرة لا تحتوي على إجابة عن هذا السؤال.",
+                cited_document_ids=[],
+                warnings=[],
+                insufficient_evidence=True,
+            )
+
+    agent = DocumentationAgent(llm=AbstainingLLM())
+    evidence = [
+        AuthorizedEvidence.from_record(rec, similarity_score=0.5)
+        for rec in _procurement_family_records()
+    ]
+
+    result = agent.answer_from_authorized_evidence(
+        QueryRequest(query="where are u from?", language="ar"),
+        authorized_evidence=evidence,
+    )
+
+    assert result.selected_document_id is None
+    assert result.prior_version_ids == []
+    assert result.competing_draft_ids == []
+    assert result.response.citations == []
+    assert result.response.warnings == []
+
+
 def test_versioning_flags_low_ocr_quality_and_unknown_status() -> None:
     evidence = [
         AuthorizedEvidence(

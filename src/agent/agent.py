@@ -133,18 +133,25 @@ class DocumentationAgent:
             response_language=request.language,
         )
 
-        # If the LLM answered affirmatively from evidence but omitted citations,
-        # attach verified citations from the resolved authoritative record(s).
-        if not verified_citations and not llm_output.insufficient_evidence:
-            fallback_pool: list[AuthorizedEvidence] = []
-            if versioning.primary_family and versioning.primary_family.selected_approved:
-                fallback_pool.append(versioning.primary_family.selected_approved)
-                fallback_pool.extend(versioning.primary_family.prior_versions)
-            else:
-                fallback_pool.extend(ordered)
-            verified_citations = default_citations_from_evidence(fallback_pool)
-
-        warnings = _merge_warnings(versioning.warnings, citation_warnings, llm_output.warnings)
+        if llm_output.insufficient_evidence:
+            # Do not leak unrelated document citations or version warnings on abstentions.
+            verified_citations = []
+            warnings = _merge_warnings(llm_output.warnings)
+            selected_id = None
+            prior_ids = []
+            draft_ids = []
+        else:
+            # If the LLM answered affirmatively from evidence but omitted citations,
+            # attach verified citations from the resolved authoritative record(s).
+            if not verified_citations:
+                fallback_pool: list[AuthorizedEvidence] = []
+                if versioning.primary_family and versioning.primary_family.selected_approved:
+                    fallback_pool.append(versioning.primary_family.selected_approved)
+                    fallback_pool.extend(versioning.primary_family.prior_versions)
+                else:
+                    fallback_pool.extend(ordered)
+                verified_citations = default_citations_from_evidence(fallback_pool)
+            warnings = _merge_warnings(versioning.warnings, citation_warnings, llm_output.warnings)
         response = AgentResponse(
             answer=llm_output.answer.strip(),
             citations=verified_citations,
