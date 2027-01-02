@@ -9,6 +9,8 @@ RUN python -m pip install --no-cache-dir --only-binary=:all: -r requirements.txt
 COPY scripts/setup_env.py scripts/
 RUN python scripts/setup_env.py --ocr-only && useradd --create-home --uid 10001 cavt \
     && chown -R cavt:cavt /app/.local
+COPY contracts/ contracts/
+COPY data/fixtures/ data/fixtures/
 COPY src/ src/
 USER cavt
 CMD ["python", "-m", "uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
