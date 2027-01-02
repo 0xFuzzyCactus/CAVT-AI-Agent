@@ -7,12 +7,19 @@ are resolved exclusively from server-verified opaque session tokens.
 from __future__ import annotations
 
 import hmac
+import os
 import secrets
 import threading
 from collections.abc import Iterable
 from dataclasses import dataclass
 
 from src.api.schemas import ALLOWED_ROLES, RoleName
+
+DEMO_TOKEN_ENV_VARS: dict[str, str] = {
+    "staff": "CAVT_DEMO_STAFF_TOKEN",
+    "manager": "CAVT_DEMO_MANAGER_TOKEN",
+    "admin": "CAVT_DEMO_ADMIN_TOKEN",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -138,24 +145,42 @@ def extract_session_token(
     return None
 
 
-def create_default_demo_sessions() -> tuple[SessionStore, dict[str, str]]:
-    """Build a local demo session store with distinct staff, manager, and admin accounts."""
+def create_default_demo_sessions(*, use_env: bool = True) -> tuple[SessionStore, dict[str, str]]:
+    """Build a local demo session store with distinct staff, manager, and admin accounts.
+
+    When ``use_env=True``, reads optional local demo tokens from environment
+    variables (``CAVT_DEMO_STAFF_TOKEN``, ``CAVT_DEMO_MANAGER_TOKEN``,
+    ``CAVT_DEMO_ADMIN_TOKEN``). Any unset role receives a fresh random token.
+    Duplicate tokens across roles are rejected fail-closed.
+    """
+    env_tokens: dict[str, str | None] = {}
+    for role, env_name in DEMO_TOKEN_ENV_VARS.items():
+        raw = os.environ.get(env_name, "").strip() if use_env else ""
+        env_tokens[role] = raw or None
+
+    provided = [tok for tok in env_tokens.values() if tok is not None]
+    if len(set(provided)) != len(provided):
+        raise ValueError("Demo session tokens must be pairwise distinct across roles.")
+
     store = SessionStore()
     tokens = {
         "staff": store.issue_session(
             user_id="demo-staff",
             username="staff.demo",
             roles=("staff",),
+            token=env_tokens["staff"],
         ),
         "manager": store.issue_session(
             user_id="demo-manager",
             username="manager.demo",
             roles=("manager",),
+            token=env_tokens["manager"],
         ),
         "admin": store.issue_session(
             user_id="demo-admin",
             username="admin.demo",
             roles=("admin",),
+            token=env_tokens["admin"],
         ),
     }
     return store, tokens
