@@ -8,7 +8,9 @@ restricted titles, snippets, IDs, counts, or existence.
 from __future__ import annotations
 
 import re
+import threading
 import unicodedata
+from collections import OrderedDict
 from collections.abc import Sequence
 
 from src.api.auth import SessionUser
@@ -26,6 +28,7 @@ from src.connectors.diwan import DiwanReadOnlyConnector
 from src.connectors.shared_folders import SharedFoldersReadOnlyConnector
 
 LOW_OCR_THRESHOLD = 0.75
+DEFAULT_MAX_CACHE_ENTRIES = 512
 
 _ARABIC_DIACRITICS_RE = re.compile(r"[\u064b-\u065f\u0670]")
 _TOKEN_RE = re.compile(r"[a-z0-9\u0600-\u06ff]+(?:-[a-z0-9\u0600-\u06ff]+)*")
@@ -143,20 +146,63 @@ class AuthorizedRepository:
     def __init__(
         self,
         connectors: Sequence[ReadOnlyConnector] | None = None,
+        *,
+        max_cache_entries: int = DEFAULT_MAX_CACHE_ENTRIES,
     ) -> None:
+        if isinstance(max_cache_entries, bool) or max_cache_entries < 0:
+            raise ValueError("max_cache_entries must be >= 0")
         self._connectors: tuple[ReadOnlyConnector, ...] = (
             tuple(connectors)
             if connectors is not None
             else (DiwanReadOnlyConnector(), SharedFoldersReadOnlyConnector())
         )
-        self._query_cache: dict[
+        self._max_cache_entries = max_cache_entries
+        self._cache_lock = threading.RLock()
+        self._query_cache: OrderedDict[
             tuple[str, frozenset[str], int, str, LanguageCode, int],
             QueryResponse,
-        ] = {}
+        ] = OrderedDict()
 
     @property
     def connectors(self) -> tuple[ReadOnlyConnector, ...]:
         return self._connectors
+
+    @property
+    def cache_size(self) -> int:
+        """Return the current number of cached identity-scoped query responses."""
+        with self._cache_lock:
+            return len(self._query_cache)
+
+    def clear_cache(self) -> None:
+        """Evict all cached identity-scoped query responses."""
+        with self._cache_lock:
+            self._query_cache.clear()
+
+    def _get_cached(
+        self,
+        cache_key: tuple[str, frozenset[str], int, str, LanguageCode, int],
+    ) -> QueryResponse | None:
+        if self._max_cache_entries == 0:
+            return None
+        with self._cache_lock:
+            cached = self._query_cache.get(cache_key)
+            if cached is None:
+                return None
+            self._query_cache.move_to_end(cache_key)
+            return cached.model_copy(deep=True)
+
+    def _put_cached(
+        self,
+        cache_key: tuple[str, frozenset[str], int, str, LanguageCode, int],
+        response: QueryResponse,
+    ) -> None:
+        if self._max_cache_entries == 0:
+            return
+        with self._cache_lock:
+            self._query_cache[cache_key] = response.model_copy(deep=True)
+            self._query_cache.move_to_end(cache_key)
+            while len(self._query_cache) > self._max_cache_entries:
+                self._query_cache.popitem(last=False)
 
     def _all_records(self) -> list[DocumentRecord]:
         records: list[DocumentRecord] = []
@@ -247,14 +293,14 @@ class AuthorizedRepository:
             request.language,
             limit,
         )
-        cached = self._query_cache.get(cache_key)
+        cached = self._get_cached(cache_key)
         if cached is not None:
-            return cached.model_copy(deep=True)
+            return cached
 
         matches = self.search_authorized_documents(session, request.query, limit=limit)
         if not matches:
             response = self._insufficient_evidence_response(request.language)
-            self._query_cache[cache_key] = response
+            self._put_cached(cache_key, response)
             return response.model_copy(deep=True)
 
         selected, warnings = self._select_authoritative_records(matches, request.language)
@@ -276,7 +322,7 @@ class AuthorizedRepository:
             warnings=warnings,
             filing_suggestion=None,
         )
-        self._query_cache[cache_key] = response
+        self._put_cached(cache_key, response)
         return response.model_copy(deep=True)
 
     def _select_authoritative_records(

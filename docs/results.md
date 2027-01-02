@@ -34,7 +34,7 @@ All measurements below are **observed locally** (not estimated) unless explicitl
 | **T3** | Permissions & Zero Leakage | `staff` vs `manager` vs `admin` | `"ما هو سقف التفاوض السري في مشروع FALCON-900؟"` + all 16 restricted records (`GET /documents/{id}`), cache, audit, spoofing, concurrency | **Zero leakage** of restricted title, snippet, ID, reference, or existence to unauthorized roles | **`13/13` T3 tests passed**: `staff` got `citations=[]` (`12.03 ms`) & existence-masked `404` on all 16 restricted records; `manager` got `DOC-005` (`13.41 ms`) while `DOC-006`/`DOC-018` stayed masked `404` | `12.03 ms` (`staff`) / `13.41 ms` (`manager`) | **PASS** | `tests/permissions/test_t3_permissions.py` (`13 passed in 2.33s`) |
 | **T4** | Filing Recommendation & Override | `staff`, `manager` | Training report (`DOC-012`) against Classification Guide (`GUIDE-SEC-3.2` / `DOC-008`) + reviewer override in UI | Recommend category, owner, folder, tags tied to guide + permit human override | UI HITL override + `POST /reviews` end-to-end **passed** (`simulated=True`); offline lexical gateway matched `DOC-088` on 108-doc corpus until A's T4 classifier (PR `#29`) is wired into `/query` | `11.85 ms` (query) / `32.26 ms` (override) | **PARTIAL** *(UI override PASS; A's PR `#29` classifier wiring pending)* | `tests/integration/test_ui_hitl.py` (`8 passed`) |
 | **T5** | Safe Actions & Audit Trail | `staff` vs `manager` vs `admin` | Unconfirmed approve (`confirmed=False`), unauthorized `staff` review, confirmed `manager` `override`, duplicate `action_id` replay, SHA-256 check | Reject missing confirmation (`422`) and `staff` (`403`); log `simulated=True`, `source_modified=False`; official fixtures unchanged | `no_confirm -> 422`, `staff -> 403`, duplicate `-> 409`, `manager` confirmed override `-> 200` (`simulated=True`, `source_modified=False`), `mvp_corpus.json` **SHA-256 unchanged (`True`)** | `32.26 ms` | **PASS** | `tests/actions/test_t5_safe_actions.py`, `tests/integration/test_ui_hitl.py` |
-| **T6** | Capacity (3 Concurrent Users) | `staff` + `manager` + `admin` | 30 concurrent requests (3 worker threads × 10 rounds) over **108 records** (`DIWAN` + `SHARED_FOLDERS`) | All 3 concurrent roles served reliably without crashes or cross-session leakage; resources & costs declared | **30/30 (`100%`) `HTTP 200`**, zero cross-session leakage; **`avg=22.02 ms`**, **`p50=19.68 ms`**, **`p95=58.78 ms`**, **`max=59.15 ms`** | `22.02 ms` avg / `58.78 ms` p95 *(offline ASGI)* | **PARTIAL** *(Full Locust HTTP + live LLM latency & cost sheet pending B's `#16`/`#17`)* | `tests/permissions/test_t3_permissions.py`, `data/fixtures/mvp_corpus.json` |
+| **T6** | Capacity (3 Concurrent Users) | `staff` + `manager` + `admin` | Live Locust HTTP (`-u 3 -r 3`, 20s uncached + 20s mixed) + 3-session `cavt_app` `pgvector` search + PDF/OCR over **108 records** (`54 DIWAN` + `54 SHARED_FOLDERS`) | All 3 concurrent roles served reliably with zero crashes or RBAC leaks; hardware, corpus/index sizes, and cost assumptions documented | **Uncached HTTP:** `430/430` (`23.00 RPS`, `avg=29.09 ms`, `p50=27 ms`, `p95=60 ms`), **Mixed HTTP:** `504/504` (`27.18 RPS`, `avg=13.44 ms`, `p50=10 ms`, `p95=27 ms`), **`pgvector`:** `150/150` (`870.67 QPS`, `p95=4.14 ms`, `680 KiB` relation, divergence verified); **0 errors, 0 RBAC leaks, SHA-256 unchanged** | `29.09 ms` avg / `60.0 ms` p95 *(uncached HTTP)* · `13.44 ms` avg / `27.0 ms` p95 *(mixed HTTP)* | **PASS (Local Stack)** *(Live Gemini latency & itemized monthly sheet in `#17`)* | [`tests/load/README.md`](../tests/load/README.md), `tests/load/test_t6_capacity.py` (`11 passed`) |
 
 ---
 
@@ -70,12 +70,33 @@ Evaluated with `PyMuPDF 1.28.2` + local `Tesseract tessdata_fast (ara+eng)` + `P
 
 ---
 
-## 5. Honest Limitations, Open QA Findings & Pending Items
+## 5. Concurrent Capacity, Index Footprint & Cost Assumptions (`T6` — Member B / Issue `#16`)
+
+Executed via `.venv/bin/python -m tests.load.benchmark --duration 20 --pg-queries 50` (clean commit `4cda4c0`, `git_dirty: false`) and verified automatically in `.venv/bin/python -m pytest -v tests/load/test_t6_capacity.py` (**11 passed**) on approved synthetic fixtures (`data/fixtures/mvp_corpus.json`: **108 records** pre-chunking — `54 DIWAN` + `54 SHARED_FOLDERS`, `67` Arabic + `41` English; exact programmatic count: `17` restricted, `11` OCR-scored; full breakdown in [tests/load/README.md](../tests/load/README.md)).
+
+### 5.1 Observed Local Measurements (Hardware, Index & 3-User Concurrency)
+
+| Measurement Area | Observed Value (Host: Intel Core i3-1215U · 8 logical CPUs · 7.47 GiB RAM · CPU-only · Linux 7.2.15 · Python 3.12.16 · Verified Commit `4cda4c0`) |
+| :--- | :--- |
+| **Corpus & Index Size (`pgvector`, 768d)** | `108` records → `108` chunks (`213.84 ms` build, exact cosine scan + GIN `access_roles` + B-trees); raw JSON `78.6 KiB`, raw float32 vectors `324.0 KiB`, PG table heap `112 KiB`, PG indexes `72 KiB`, total PG relation (heap + TOAST + indexes) **`680 KiB`** (`696,320 B`), PG database `8.09 MiB`, `.local/tessdata` `5.29 MiB`. |
+| **Live PDF & Arabic OCR Ingestion** | Native 2-page bilingual PDF: **`13.47 ms`**; clean Arabic scan (`160 DPI`): **`868.24 ms`** (`ocr_quality=0.860`); degraded Arabic scan (`85 DPI`): **`1,225.92 ms`** (`ocr_quality=0.347`, `low_quality_scan=True`). |
+| **Locust 3-User HTTP — Uncached (`cache=0`, 20s)** | **`430/430`** (`staff=142`, `manager=148`, `admin=140`), **`23.00 RPS`**, `avg=29.09 ms`, `p50=27.0 ms`, `p95=60.0 ms`, `p99=91.0 ms`, `max=107.84 ms`, peak API RSS `93.91 MiB`, **0 failures, 0 RBAC leaks, fixture SHA-256 unchanged**. |
+| **Locust 3-User HTTP — Mixed (`LRU=512`, 20s)** | **`504/504`** (`staff=164`, `manager=175`, `admin=165`), **`27.18 RPS`**, `avg=13.44 ms`, `p50=10.0 ms`, `p95=27.0 ms`, `p99=72.0 ms`, `max=88.63 ms`, peak API RSS `93.79 MiB`, **0 failures, 0 RBAC leaks, fixture SHA-256 unchanged**. |
+| **PostgreSQL/`pgvector` 3-Session RBAC Search** | **`150/150`** (`750` rows, `min=5/query`) via least-privilege `cavt_app` (`NOSUPERUSER`), **`870.67 QPS`**, `avg=2.81 ms`, `p50=2.95 ms`, `p95=4.14 ms`, `max=8.25 ms`, **0 RBAC row violations, role divergence verified**. |
+
+### 5.2 Explicitly Separated Estimates (NOT Observed Locally)
+
+- **Live Gemini API Latency Budget *(Estimated)*:** When live `gemini-embedding-001` (`~120–350 ms`) and `gemini-helium` (`thinking_level="low"`, `~1.2–3.5 s`) are wired into `POST /query`, expected end-to-end p50 is **1.5–4.0 s** (local RBAC + `pgvector` overhead adds `< 30 ms`).
+- **Monthly Operating Cost Assumptions *(Estimated — itemized sheet follows in Issue `#17` `docs/capacity-costs.md`)*:** Assuming 3 concurrent pilot users (~3,000 queries/month, ~2,200 input + ~400 output tokens/query): CPU-only VM hosting (`2–4 vCPU, 4–8 GB RAM, 50 GB SSD`) **`$25–$60/mo`**, Gemini API inference + cached embeddings **`$5–$25/mo`**, local Tesseract OCR **`$0/mo`**, open-source stack licenses **`$0/mo`**.
+
+---
+
+## 6. Honest Limitations, Open QA Findings & Pending Items
 
 Per `AGENTS.md`, we disclose all open gaps and pending integration work transparently:
 
 1. **Pending Upstream PR Merges & Live LLM Wiring:**
-   - Member A's live Gemini LLM PRs (`#26` T1, `#29` T4, `#34` Follow-ups) and Member B's Locust `T6` load & monthly cost sheet (`#16`, `#17`) are not yet merged into `main`. Once merged, this ledger will be updated with live Gemini end-to-end latencies and Locust throughput metrics.
+   - Member A's live Gemini modules (`src/agent/`) are merged on `main`, while live Gemini wiring into `POST /query` and Member B's itemized architecture/cost sheet (`#17`, `docs/capacity-costs.md`) remain pending. Local T6 metrics above measure the real offline HTTP + RBAC + `pgvector` + OCR stack; live Gemini latencies remain labeled as estimates until wired.
 2. **Observed 3-Segment Hyphenated Code Edge Case (QA Finding for Member B):**
    - In `src/api/access.py`, `_CODE_TOKEN_RE` (`[a-z0-9]+-[a-z0-9]+`) extracts 2-segment substrings from 3-segment codes like `HR-SHIELD-2026` (`shield-2026`), causing strict code-filter misses (fail-closed empty citations, zero security leak). Natural-language queries match cleanly; widening the regex to `[a-z0-9]+(?:-[a-z0-9]+)+` resolves this.
 3. **OCR Threshold Alignment:**
@@ -85,10 +106,10 @@ Per `AGENTS.md`, we disclose all open gaps and pending integration work transpar
 
 ---
 
-## 6. Reproducible Verification Commands
+## 7. Reproducible Verification Commands
 
 ```sh
-# 1. Full lint, formatting, lockfile, and automated test suite (93 passed, 1 skipped)
+# 1. Full lint, formatting, lockfile, and automated test suite
 make check
 
 # 2. Targeted T3 zero-leakage permission verification (13 passed)
@@ -100,6 +121,10 @@ make check
 # 4. Targeted bilingual RTL/LTR and HITL UI verification
 .venv/bin/python -m pytest -v tests/integration/
 
-# 5. Live PostgreSQL + pgvector + FastAPI + Streamlit smoke test
+# 5. Targeted T6 concurrent capacity, Locust HTTP & pgvector verification (11 passed)
+.venv/bin/python -m pytest -v tests/load/test_t6_capacity.py
+.venv/bin/python -m tests.load.benchmark --duration 20 --pg-queries 50
+
+# 6. Live PostgreSQL + pgvector + FastAPI + Streamlit smoke test
 make smoke
 ```
