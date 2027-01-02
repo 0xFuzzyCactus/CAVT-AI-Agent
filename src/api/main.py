@@ -67,15 +67,15 @@ def get_review_service(request: Request) -> ReviewService:
     return request.app.state.review_service
 
 
-def require_session(
+def require_session_with_epoch(
     store: Annotated[SessionStore, Depends(get_session_store)],
     authorization: Annotated[str | None, Header()] = None,
     x_session_token: Annotated[str | None, Header(alias="X-Session-Token")] = None,
-) -> SessionUser:
-    """Resolve and verify the caller's server-side session token."""
+) -> tuple[SessionUser, int]:
+    """Atomically resolve and verify the caller's session and permission epoch."""
     token = extract_session_token(authorization, x_session_token)
-    user = store.verify_token(token)
-    if user is None:
+    resolved = store.verify_token_with_epoch(token)
+    if resolved is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=ErrorResponse(
@@ -83,7 +83,14 @@ def require_session(
                 message="A valid server-verified session is required.",
             ).model_dump(),
         )
-    return user
+    return resolved
+
+
+def require_session(
+    session_with_epoch: Annotated[tuple[SessionUser, int], Depends(require_session_with_epoch)],
+) -> SessionUser:
+    """Resolve and verify the caller's server-side session token."""
+    return session_with_epoch[0]
 
 
 def health() -> dict[str, str]:
@@ -149,12 +156,11 @@ def create_app(
     )
     def query_documents(
         payload: QueryRequest,
-        session: Annotated[SessionUser, Depends(require_session)],
-        store: Annotated[SessionStore, Depends(get_session_store)],
+        session_with_epoch: Annotated[tuple[SessionUser, int], Depends(require_session_with_epoch)],
         repo: Annotated[AuthorizedRepository, Depends(get_repository)],
     ) -> QueryResponse:
         """Query authorized DIWAN and Shared Folders records for the verified session."""
-        epoch = store.permission_epoch(session.user_id)
+        session, epoch = session_with_epoch
         return repo.answer_authorized_query(session, payload, auth_epoch=epoch)
 
     @application.get(
