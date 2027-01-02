@@ -2,11 +2,11 @@
 
 - **Owner:** Member B · Hadi (`0xFuzzyCactus`, branch `hadi`)
 - **Reviewer:** Member C · abu_wardeh (`AbuWardeh07`)
-- **Plan Task / GitHub Issue:** Plan Task `16` · [Issue `#17`](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues/17) (depends on [Issue `#16`](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues/16) / Draft [PR `#38`](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/pull/38))
+- **Plan Task / GitHub Issue:** Plan Task `16` · [Issue `#17`](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues/17) (builds on completed [Issue `#16`](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/issues/16) / merged [PR `#38`](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/pull/38))
 - **Companion Documents:** [System Architecture & Data Flow](architecture.md) · [Test Results](results.md) · [Six-Month Roadmap](roadmap.md) · [Data Policy & OCR Benchmark](../data/README.md)
 
 > **Evidence Transparency Policy (per [AGENTS.md](../AGENTS.md)):** Every figure in this sheet is explicitly labeled:
-> - **`OBSERVED`** — measured directly on local hardware at clean commit [`4cda4c0`](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/commit/4cda4c0ce234032b1ca1155b3d2e17484f5de6c1) (`git_dirty: false`, recorded in [`tests/load/README.md` (PR `#38`)](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/blob/f13a27557ff365027a8401f5549259089d22dc27/tests/load/README.md) over `origin/main` `3472188`) or verified directly against repository artifacts.
+> - **`OBSERVED`** — measured directly on local hardware at clean commit [`4cda4c0`](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/commit/4cda4c0ce234032b1ca1155b3d2e17484f5de6c1) (`git_dirty: false`, recorded in [`tests/load/README.md`](../tests/load/README.md), merged on `origin/main` `513bb3a`) or verified directly against repository artifacts.
 > - **`ESTIMATED`** — analytical projection (live WAN LLM latency, multi-year storage/index growth, cloud VM/API monthly costs).
 > - **`ASSUMPTION`** — declared operational workload, document growth rate, or unit-price planning input.
 
@@ -36,7 +36,7 @@
 
 ## 2. Observed 3-Simultaneous-User Response Times & Workload (`T6`)
 
-All observed capacity measurements below were captured on clean commit [`4cda4c0`](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/commit/4cda4c0ce234032b1ca1155b3d2e17484f5de6c1) (recorded in [`tests/load/README.md` (PR `#38`)](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/blob/f13a27557ff365027a8401f5549259089d22dc27/tests/load/README.md), pending merge of Issue `#16`).
+All observed capacity measurements below were captured on clean commit [`4cda4c0`](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/commit/4cda4c0ce234032b1ca1155b3d2e17484f5de6c1) (recorded in [`tests/load/README.md`](../tests/load/README.md), merged via [PR `#38`](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/pull/38)).
 
 ### 2.1 Measured Corpus & Workload Profile (`OBSERVED`)
 
@@ -160,7 +160,7 @@ Because CI runs without `GEMINI_API_KEY`, the live WAN inference component is se
    - **`2,000 – 100,000` chunks (Pilot → Year 3):** Create `HNSW` index (`USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)`), deploy PostgreSQL 16+ with **`pgvector >= 0.8.0`** *(upgrading past native `pgserver==0.1.4`'s bundled `pgvector 0.6.2`)* so iterative scan (`SET hnsw.iterative_scan = relaxed_order`) prevents strict pre-retrieval `WHERE access_roles && $roles` filters from under-returning results for restrictive roles, add `GIN(to_tsvector(...))` for hybrid RRF search (Month 2), and add `PgBouncer` / `psycopg_pool` connection pooling.
    - **`> 100,000` chunks:** Add read replicas for query fan-out and consider partitioning by `source` or `department`.
 3. **Decoupled Asynchronous OCR & Ingestion Workers:** Because CPU Arabic Tesseract OCR takes **`0.87–1.23 s/page` (`OBSERVED`)**, ingestion runs in a separate scheduled/queued worker process (never on FastAPI worker threads). Every chunk carries a SHA-256 `content_hash`, ensuring unchanged documents are skipped with zero wasted OCR CPU or embedding tokens.
-4. **Shared Identity-Scoped Cache:** Replace per-process bounded LRU (`max=512` in [PR `#38`](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/pull/38)) with shared **Redis** keyed strictly by `(user_id, sorted_roles, permission_epoch, query_hash, language, limit)` with short TTL (`5–15 min`) and immediate epoch invalidation on SSO role change or revocation.
+4. **Shared Identity-Scoped Cache:** Replace per-process bounded LRU (`max=512`, merged via [PR `#38`](https://github.com/0xFuzzyCactus/CAVT-AI-Agent/pull/38)) with shared **Redis** keyed strictly by `(user_id, sorted_roles, permission_epoch, query_hash, language, limit)` with short TTL (`5–15 min`) and immediate epoch invalidation on SSO role change or revocation.
 5. **LLM Throughput & Cost Resilience:** Enforce `thinking_level="low"`, `top_k <= 5–6`, exponential backoff on upstream `429`/`503`, per-user rate limits, and graceful fallback to deterministic authorized search if external inference is temporarily unreachable.
 
 ### 5.2 Declared Capacity Limits & Upgrade Triggers (`ASSUMPTION` / `ESTIMATED`)
