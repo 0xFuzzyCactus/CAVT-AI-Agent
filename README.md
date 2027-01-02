@@ -6,7 +6,7 @@ The assistant retrieves authorized records across both languages, resolves versi
 
 > **Core Safeguard:** Existing repositories (`DIWAN` and `SHARED_FOLDERS`) remain the sole authoritative systems of record. All filing review actions in the MVP are **read-only simulations** (`simulated=True, source_modified=False`) gated behind explicit human confirmation and server-verified roles.
 
-[Team Board](https://github.com/users/0xFuzzyCactus/projects/1/views/2) · [Issue Index](docs/issue-index.md) · [7-Min Live Demo Script](docs/demo.md) · [T1–T6 Test Results](docs/results.md) · [T6 Capacity Report](tests/load/README.md) · [6-Month Roadmap](docs/roadmap.md)
+[Team Board](https://github.com/users/0xFuzzyCactus/projects/1/views/2) · [Architecture](docs/architecture.md) · [Capacity & Costs](docs/capacity-costs.md) · [7-Min Live Demo Script](docs/demo.md) · [T1–T6 Test Results](docs/results.md) · [6-Month Roadmap](docs/roadmap.md) · [Issue Index](docs/issue-index.md)
 
 ---
 
@@ -167,7 +167,8 @@ User identity and roles are resolved **exclusively on the server** from verified
 | [docs/results.md](docs/results.md) | Official `T1`–`T6` verification ledger, `T3` security matrix, and degraded Arabic OCR evaluation |
 | [tests/load/README.md](tests/load/README.md) | Observed `T6` 3-user Locust benchmarks, PostgreSQL/`pgvector` sizing, and OCR timing |
 | [docs/roadmap.md](docs/roadmap.md) | Honest MVP limitations and 6-month (`M1`–`M6`) CAVT productionization roadmap |
-| `docs/architecture.md` & `docs/capacity-costs.md` | One-page architecture diagram and monthly operating cost sheet *(tracked in PR `#39` / Issue `#17`)* |
+| [docs/architecture.md](docs/architecture.md) | One-page system architecture diagram, data flow, and RBAC trust boundaries |
+| [docs/capacity-costs.md](docs/capacity-costs.md) | Technical capacity sheet, storage/backup sizing, and monthly operating cost estimates |
 
 ---
 
